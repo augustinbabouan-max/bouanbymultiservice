@@ -1,0 +1,524 @@
+<<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouanby Multi-services - Votre Partenaire Numérique à Koudougou</title>
+    <!-- Google Fonts pour une typographie moderne -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome pour des icônes de contact premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Styles Globaux */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Section de Bienvenue avec la photo de ton flyer en Fond */
+        .hero-section {
+            position: relative;
+            /* Utilisation du nouveau nom de fichier modifié dans tes assets */
+            background: url('assets/images/IMAGE-20260709-WA0001.png') no-repeat center center/cover;
+            background-attachment: fixed; /* Effet parallaxe professionnel */
+            padding: 120px 20px;
+            text-align: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 75vh;
+        }
+
+        /* Superposition sombre et flou artistique pour faire ressortir le texte comme un pro */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(10, 25, 47, 0.85), rgba(15, 32, 67, 0.8));
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px); /* Floute légèrement le flyer juste derrière le texte */
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .hero-content .subtitle {
+            font-size: 1.3rem;
+            color: #ffcc00; /* Rappel du jaune du logo Bouanby */
+            font-weight: 600;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .welcome-message {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 35px;
+            color: #f0f4f8;
+            font-weight: 300;
+            text-align: justify;
+        }
+
+        .welcome-message strong {
+            color: #ffcc00;
+            font-weight: 600;
+        }
+
+        .welcome-message .highlight-name {
+            color: #ffffff;
+            font-weight: 600;
+            border-bottom: 2px solid #ffcc00;
+            padding-bottom: 2px;
+        }
+
+        /* Boutons d'action "Contactez-nous" */
+        .cta-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.5);
+        }
+
+        .btn-phone {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-phone:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.5);
+        }
+
+        /* Section Titre Catalogue */
+        .catalog-title {
+            text-align: center;
+            margin: 60px 20px 30px 20px;
+        }
+
+        .catalog-title h2 {
+            font-size: 2rem;
+            color: #0f2027;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .catalog-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 35%;
+            width: 30%;
+            height: 4px;
+            background-color: #ffcc00;
+            border-radius: 2px;
+        }
+
+        /* Conteneur du Slider Professionnel */
+        .slider-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            background-color: #fff;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            width: 100%;
+        }
+
+        .slide {
+            min-width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 520px;
+            object-fit: contain;
+            display: block;
+            background-color: #161616;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 32, 39, 0.9);
+            color: #fff;
+            padding: 16px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            border-top: 3px solid #ffcc00;
+        }
+
+        /* Boutons Flèches */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #111;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        /* Points Indicateurs (Dots) */
+        .dots-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 60px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: #0f2027;
+            transform: scale(1.4);
+        }
+
+        /* Pied de page */
+        footer {
+            margin-top: auto;
+            background-color: #0a192f;
+            color: #a0aec0;
+            width: 100%;
+            text-align: center;
+            padding: 35px 20px;
+            font-size: 0.95rem;
+            border-top: 4px solid #ffcc00;
+        }
+
+        footer strong {
+            color: #fff;
+        }
+
+        .footer-info {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .footer-info span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-info i {
+            color: #ffcc00;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section { padding: 60px 10px; background-attachment: scroll; }
+            .hero-content { padding: 25px 15px; }
+            .hero-content h1 { font-size: 2rem; }
+            .hero-content .subtitle { font-size: 1.1rem; }
+            .welcome-message { font-size: 0.95rem; text-align: justify; }
+            .slide img { height: 360px; }
+            .cta-container { flex-direction: column; width: 100%; }
+            .cta-btn { justify-content: center; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Section de Bienvenue avec la photo exacte de ton flyer en arrière-plan -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Bouanby Multi-services</h1>
+            <p class="subtitle">Votre satisfaction, notre mission !</p>
+            
+            <p class="welcome-message">
+                Bienvenue sur la plateforme vitrine de <strong>Bouanby Multi-services</strong>, propulsée par l'expertise de <span class="highlight-name">Augustin Babouan</span>. Implantés à <strong>Koudougou</strong> au sein du dynamique <strong>Quartier Nadialpoun, tout près de l'Université Norbert Zongo</strong>, nous nous positionnons comme votre pôle de solutions technologiques de référence. Spécialisés dans la maintenance informatique et la réparation de téléphones de toutes marques, la vente d'équipements numériques fiables, l'assistance aux démarches estudiantines et l'intégration des intelligences artificielles créatrices, nous mettons tout en œuvre pour matérialiser vos ambitions numériques. Parcourez notre catalogue exclusif et laissez-nous propulser votre activité vers le succès.
+            </p>
+
+            <!-- Actions Directes d'Appels et de Messages -->
+            <div class="cta-container">
+                <!-- WhatsApp : 63122295 -->
+                <a href="https://wa.me/22663122295" class="cta-btn btn-whatsapp" target="_blank">
+                    <i class="fa-brands fa-whatsapp"></i> Écris nous sur WhatsApp : 63122295
+                </a>
+                <!-- Appel direct : 64002590 -->
+                <a href="tel:+22664002590" class="cta-btn btn-phone">
+                    <i class="fa-solid fa-phone"></i> Appelez-nous : 64002590
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Titre du Catalogue -->
+    <div class="catalog-title">
+        <h2>Découvrez Notre Catalogue de Solutions</h2>
+    </div>
+
+    <!-- Slider Principal -->
+    <div class="slider-container">
+        <div class="slider-wrapper" id="sliderWrapper">
+            
+            <!-- Les 23 images du catalogue -->
+            <div class="slide">
+                <img src="assets/images/file_00000000ecb8722fae943da7d439db6f.png" alt="Attestation de revenus en ligne">
+                <div class="slide-caption">Demande d'attestation de revenus des parents en ligne</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/file_00000000ff4871f59cb2b5c223b18ab7.png" alt="Création vidéos motivation IA">
+                <div class="slide-caption">Création de vidéos de motivation percutantes avec l'IA</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/file_00000000512c71f6bdf19dba39cec0da.png" alt="Création de chansons personnalisées">
+                <div class="slide-caption">Service de création de chansons personnalisées - Formule Or</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/file_00000000170871f595af7be3923dad6a.png" alt="Dépôt FOSER CampusFaso">
+                <div class="slide-caption">Assistance dépôt FOSER et dossiers CampusFaso</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/file_00000000212071f6ba064888802f5610.png" alt="Création de chansons personnalisées">
+                <div class="slide-caption">Service création de chansons personnalisées - Édition Spéciale</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260426-WA0073.jpg" alt="Ordinateur Dell">
+                <div class="slide-caption">Ordinateur portable Dell Latitude - Haute performance</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260426-WA0074.jpg" alt="Ordinateur Dell Face">
+                <div class="slide-caption">PC Portable Dell - Écran HD & Clavier ergonomique</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260426-WA0075.jpg" alt="Lot ordinateurs portables Dell">
+                <div class="slide-caption">Grand arrivage d'ordinateurs portables Dell professionnels</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0007.jpg" alt="Ventilateurs JKANGJIA">
+                <div class="slide-caption">Ventilateur colonne JKANGJIA - Silence et puissance</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0008.jpg" alt="Tecno POP 10">
+                <div class="slide-caption">Tecno POP 10 - Neuf en carton, Stock Limité !</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0009.jpg" alt="Smartphone OALE Camon 30">
+                <div class="slide-caption">Smartphone OALE Camon 30 (64Go ROM / 3Go RAM)</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0010.jpg" alt="Tablette Enfant C Idea">
+                <div class="slide-caption">Tablette Éducative pour Enfants C Idea 7" avec Stylet</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0011.jpg" alt="Tablette iDino i80">
+                <div class="slide-caption">Tablette Pro iDino i80 - Compatible 5G + Clavier fourni</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0012.jpg" alt="Arrivage Camon 30">
+                <div class="slide-caption">Arrivage massif de téléphones Camon 30 tout neufs</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0013.jpg" alt="Power Bank Gerlax">
+                <div class="slide-caption">Power Bank GERLAX 20000mAh - Charge Ultra Rapide 22.5W</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0014.jpg" alt="iPhone Bleu">
+                <div class="slide-caption">iPhone Pro Bleu Ciel (Capacité 256Go) d'origine</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0015.jpg" alt="Câbles de charge Wimax">
+                <div class="slide-caption">Câbles Super Flash Wimax 240W 7A (Type-C vers Type-C)</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0016.jpg" alt="Oreillettes Bluetooth K6, A8, Q11">
+                <div class="slide-caption">Écouteurs Bluetooth ergonomiques à clipser (K6, A8, Q11)</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0017.jpg" alt="Bose SoundSport Free">
+                <div class="slide-caption">Écouteurs Premium Bose SoundSport Free / Buds Air11</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260428-WA0018.jpg" alt="Smartwatch H92 Ultra 3">
+                <div class="slide-caption">Pack Montre Connectée H92 Ultra 3 + Écouteurs + Haut-parleur</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260517-WA0085.jpg" alt="Supports de bureau pliables">
+                <div class="slide-caption">Supports métalliques rotatifs et pliables pour smartphones</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260701-WA0002.jpg" alt="Dell Latitude E7250 Core i7">
+                <div class="slide-caption">PC Dell Latitude E7250 Core i7 - 8Go RAM - 128Go SSD (125 000 F CFA)</div>
+            </div>
+            <div class="slide">
+                <img src="assets/images/IMG-20260701-WA0003.jpg" alt="Dell Latitude E7370 Core M3">
+                <div class="slide-caption">PC Dell Latitude E7370 Core M3 - 8Go RAM - 256Go SSD (120 000 F CFA)</div>
+            </div>
+
+        </div>
+
+        <!-- Flèches directionnelles du slider -->
+        <button class="nav-btn prev-btn" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn next-btn" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Points de repère du slider -->
+    <div class="dots-container" id="dotsContainer"></div>
+
+    <!-- Pied de page Professionnel -->
+    <footer>
+        <p>&copy; 2026 <strong>Bouanby Multi-services</strong>. Tous droits réservés.</p>
+        <div class="footer-info">
+            <span><i class="fa-solid fa-user"></i> Promoteur : Augustin Babouan</span>
+            <span><i class="fa-solid fa-location-dot"></i> Quartier Nadialpoun (Université Norbert Zongo), Koudougou</span>
+            <span><i class="fa-solid fa-phone"></i> Contacts : +226 64002590 / +226 63122295</span>
+        </div>
+    </footer>
+
+    <!-- Script JavaScript pour le fonctionnement automatique du slider -->
+    <script>
+        const wrapper = document.getElementById('sliderWrapper');
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+        let slideInterval;
+
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (idx === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => {
+                goToSlide(idx);
+                resetTimer();
+            });
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function updateSlider() {
+            wrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[currentIndex].classList.add('active');
+        }
+
+        function nextSlide() { currentIndex = (currentIndex + 1) % totalSlides; updateSlider(); }
+        function prevSlide() { currentIndex = (currentIndex - 1 + totalSlides) % totalSlides; updateSlider(); }
+        function goToSlide(index) { currentIndex = index; updateSlider(); }
+
+        nextBtn.addEventListener('click', () => { nextSlide(); resetTimer(); });
+        prevBtn.addEventListener('click', () => { prevSlide(); resetTimer(); });
+
+        function startTimer() { slideInterval = setInterval(nextSlide, 4000); }
+        function resetTimer() { clearInterval(slideInterval); startTimer(); }
+
+        startTimer();
+    </script>
+</body>
+</html>
