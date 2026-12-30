@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -30,7 +30,7 @@
         .hero-section {
             position: relative;
             /* Utilisation du nouveau nom de fichier modifié dans tes assets */
-            background: url('assets/images/IMAGE-20260709-WA0001.png') no-repeat center center/cover;
+            background: url('IMAGE-20260709-WA0001.jpg') no-repeat center center/cover;
             background-attachment: fixed; /* Effet parallaxe professionnel */
             padding: 120px 20px;
             text-align: center;
@@ -66,6 +66,8 @@
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
             animation: fadeIn 1.2s ease-out;
         }
+
+        .hero-content .logo { width: 120px; border-radius: 16px; margin-bottom: 15px; }
 
         .hero-content h1 {
             font-size: 3rem;
@@ -196,9 +198,9 @@
             min-width: 100%;
             position: relative;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #1a1a1a;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #161616;
         }
 
         .slide img {
@@ -210,10 +212,7 @@
         }
 
         .slide-caption {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            width: 100%;
             background: rgba(15, 32, 39, 0.9);
             color: #fff;
             padding: 16px;
@@ -226,7 +225,7 @@
         /* Boutons Flèches */
         .nav-btn {
             position: absolute;
-            top: 50%;
+            top: 260px;
             transform: translateY(-50%);
             background: rgba(255, 255, 255, 0.15);
             color: white;
@@ -257,7 +256,9 @@
         .dots-container {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
             gap: 10px;
+            padding: 0 20px;
             margin-bottom: 60px;
         }
 
@@ -319,10 +320,15 @@
         @media (max-width: 768px) {
             .hero-section { padding: 60px 10px; background-attachment: scroll; }
             .hero-content { padding: 25px 15px; }
-            .hero-content h1 { font-size: 2rem; }
+            .hero-content .logo { width: 120px; border-radius: 16px; margin-bottom: 15px; }
+
+        .hero-content h1 { font-size: 2rem; }
             .hero-content .subtitle { font-size: 1.1rem; }
             .welcome-message { font-size: 0.95rem; text-align: justify; }
             .slide img { height: 360px; }
+            .nav-btn { top: 180px; width: 40px; height: 40px; }
+            .prev-btn { left: 8px; }
+            .next-btn { right: 8px; }
             .cta-container { flex-direction: column; width: 100%; }
             .cta-btn { justify-content: center; width: 100%; }
         }
@@ -333,6 +339,7 @@
     <!-- Section de Bienvenue avec la photo exacte de ton flyer en arrière-plan -->
     <section class="hero-section">
         <div class="hero-content">
+            <img class="logo" src="IMG-20260506-WA0036.jpg" alt="Logo Bouanby Multi-services">
             <h1>Bouanby Multi-services</h1>
             <p class="subtitle">Votre satisfaction, notre mission !</p>
             
@@ -344,7 +351,7 @@
             <div class="cta-container">
                 <!-- WhatsApp : 63122295 -->
                 <a href="https://wa.me/22663122295" class="cta-btn btn-whatsapp" target="_blank">
-                    <i class="fa-brands fa-whatsapp"></i> Écris nous sur WhatsApp : 63122295
+                    <i class="fa-brands fa-whatsapp"></i> Écrivez-nous sur WhatsApp : 63122295
                 </a>
                 <!-- Appel direct : 64002590 -->
                 <a href="tel:+22664002590" class="cta-btn btn-phone">
@@ -363,100 +370,160 @@
     <div class="slider-container">
         <div class="slider-wrapper" id="sliderWrapper">
             
-            <!-- Les 23 images du catalogue -->
+            <!-- Images du catalogue -->
             <div class="slide">
-                <img src="assets/images/file_00000000ecb8722fae943da7d439db6f.png" alt="Attestation de revenus en ligne">
+                <img src="file_00000000ecb8722fae943da7d439db6f.jpg" alt="Attestation de revenus en ligne">
                 <div class="slide-caption">Demande d'attestation de revenus des parents en ligne</div>
             </div>
             <div class="slide">
-                <img src="assets/images/file_00000000ff4871f59cb2b5c223b18ab7.png" alt="Création vidéos motivation IA">
+                <img src="file_00000000ff4871f59cb2b5c223b18ab7.jpg" alt="Création vidéos motivation IA">
                 <div class="slide-caption">Création de vidéos de motivation percutantes avec l'IA</div>
             </div>
             <div class="slide">
-                <img src="assets/images/file_00000000512c71f6bdf19dba39cec0da.png" alt="Création de chansons personnalisées">
+                <img src="file_00000000512c71f6bdf19dba39cec0da.jpg" alt="Création de chansons personnalisées">
                 <div class="slide-caption">Service de création de chansons personnalisées - Formule Or</div>
             </div>
             <div class="slide">
-                <img src="assets/images/file_00000000170871f595af7be3923dad6a.png" alt="Dépôt FOSER CampusFaso">
+                <img src="file_00000000170871f595af7be3923dad6a.jpg" alt="Dépôt FOSER CampusFaso">
                 <div class="slide-caption">Assistance dépôt FOSER et dossiers CampusFaso</div>
             </div>
             <div class="slide">
-                <img src="assets/images/file_00000000212071f6ba064888802f5610.png" alt="Création de chansons personnalisées">
+                <img src="file_00000000212071f6ba064888802f5610.jpg" alt="Création de chansons personnalisées">
                 <div class="slide-caption">Service création de chansons personnalisées - Édition Spéciale</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260426-WA0073.jpg" alt="Ordinateur Dell">
+                <img src="IMG-20260426-WA0073.jpg" alt="Ordinateur Dell">
                 <div class="slide-caption">Ordinateur portable Dell Latitude - Haute performance</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260426-WA0074.jpg" alt="Ordinateur Dell Face">
+                <img src="IMG-20260426-WA0074.jpg" alt="Ordinateur Dell Face">
                 <div class="slide-caption">PC Portable Dell - Écran HD & Clavier ergonomique</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260426-WA0075.jpg" alt="Lot ordinateurs portables Dell">
+                <img src="IMG-20260426-WA0075.jpg" alt="Lot ordinateurs portables Dell">
                 <div class="slide-caption">Grand arrivage d'ordinateurs portables Dell professionnels</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0007.jpg" alt="Ventilateurs JKANGJIA">
+                <img src="IMG-20260428-WA0007.jpg" alt="Ventilateurs JKANGJIA">
                 <div class="slide-caption">Ventilateur colonne JKANGJIA - Silence et puissance</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0008.jpg" alt="Tecno POP 10">
+                <img src="IMG-20260428-WA0008.jpg" alt="Tecno POP 10">
                 <div class="slide-caption">Tecno POP 10 - Neuf en carton, Stock Limité !</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0009.jpg" alt="Smartphone OALE Camon 30">
+                <img src="IMG-20260428-WA0009.jpg" alt="Smartphone OALE Camon 30">
                 <div class="slide-caption">Smartphone OALE Camon 30 (64Go ROM / 3Go RAM)</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0010.jpg" alt="Tablette Enfant C Idea">
+                <img src="IMG-20260428-WA0010.jpg" alt="Tablette Enfant C Idea">
                 <div class="slide-caption">Tablette Éducative pour Enfants C Idea 7" avec Stylet</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0011.jpg" alt="Tablette iDino i80">
+                <img src="IMG-20260428-WA0011.jpg" alt="Tablette iDino i80">
                 <div class="slide-caption">Tablette Pro iDino i80 - Compatible 5G + Clavier fourni</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0012.jpg" alt="Arrivage Camon 30">
+                <img src="IMG-20260428-WA0012.jpg" alt="Arrivage Camon 30">
                 <div class="slide-caption">Arrivage massif de téléphones Camon 30 tout neufs</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0013.jpg" alt="Power Bank Gerlax">
+                <img src="IMG-20260428-WA0013.jpg" alt="Power Bank Gerlax">
                 <div class="slide-caption">Power Bank GERLAX 20000mAh - Charge Ultra Rapide 22.5W</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0014.jpg" alt="iPhone Bleu">
+                <img src="IMG-20260428-WA0014.jpg" alt="iPhone Bleu">
                 <div class="slide-caption">iPhone Pro Bleu Ciel (Capacité 256Go) d'origine</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0015.jpg" alt="Câbles de charge Wimax">
+                <img src="IMG-20260428-WA0015.jpg" alt="Câbles de charge Wimax">
                 <div class="slide-caption">Câbles Super Flash Wimax 240W 7A (Type-C vers Type-C)</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0016.jpg" alt="Oreillettes Bluetooth K6, A8, Q11">
+                <img src="IMG-20260428-WA0016.jpg" alt="Oreillettes Bluetooth K6, A8, Q11">
                 <div class="slide-caption">Écouteurs Bluetooth ergonomiques à clipser (K6, A8, Q11)</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0017.jpg" alt="Bose SoundSport Free">
+                <img src="IMG-20260428-WA0017.jpg" alt="Bose SoundSport Free">
                 <div class="slide-caption">Écouteurs Premium Bose SoundSport Free / Buds Air11</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260428-WA0018.jpg" alt="Smartwatch H92 Ultra 3">
+                <img src="IMG-20260428-WA0018.jpg" alt="Smartwatch H92 Ultra 3">
                 <div class="slide-caption">Pack Montre Connectée H92 Ultra 3 + Écouteurs + Haut-parleur</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260517-WA0085.jpg" alt="Supports de bureau pliables">
+                <img src="IMG-20260517-WA0085.jpg" alt="Supports de bureau pliables">
                 <div class="slide-caption">Supports métalliques rotatifs et pliables pour smartphones</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260701-WA0002.jpg" alt="Dell Latitude E7250 Core i7">
+                <img src="IMG-20260701-WA0002.jpg" alt="Dell Latitude E7250 Core i7">
                 <div class="slide-caption">PC Dell Latitude E7250 Core i7 - 8Go RAM - 128Go SSD (125 000 F CFA)</div>
             </div>
             <div class="slide">
-                <img src="assets/images/IMG-20260701-WA0003.jpg" alt="Dell Latitude E7370 Core M3">
+                <img src="IMG-20260701-WA0003.jpg" alt="Dell Latitude E7370 Core M3">
                 <div class="slide-caption">PC Dell Latitude E7370 Core M3 - 8Go RAM - 256Go SSD (120 000 F CFA)</div>
             </div>
 
+            <div class="slide">
+                <img src="1776685030731.jpg" alt="Tecno Camon 50 Pro (256Go)">
+                <div class="slide-caption">Tecno Camon 50 Pro (256Go)</div>
+            </div>
+            <div class="slide">
+                <img src="2a85d1a84caa42a6a04dbb30ce5713a8.jpg" alt="Arrivage Tecno Camon 50 et 50 Pro">
+                <div class="slide-caption">Arrivage Tecno Camon 50 et 50 Pro</div>
+            </div>
+            <div class="slide">
+                <img src="1776758150055.jpg" alt="Sélection de smartphones">
+                <div class="slide-caption">Sélection de smartphones</div>
+            </div>
+            <div class="slide">
+                <img src="394a325e50504d308a0c4670b524d569.jpg" alt="Smartphone Samsung avec stylet">
+                <div class="slide-caption">Smartphone Samsung avec stylet</div>
+            </div>
+            <div class="slide">
+                <img src="403716f6d1ec4c9388004e9fe4d2d388.jpg" alt="itel A200 (128Go)">
+                <div class="slide-caption">itel A200 (128Go)</div>
+            </div>
+            <div class="slide">
+                <img src="fc899a124d494ef3b44a2f75c0463736.jpg" alt="itel A200 - 128Go, neuf en carton">
+                <div class="slide-caption">itel A200 - 128Go, neuf en carton</div>
+            </div>
+            <div class="slide">
+                <img src="8af7c9d8e4334689b18ffe34110e8f85.jpg" alt="iPhone, plusieurs coloris">
+                <div class="slide-caption">iPhone, plusieurs coloris</div>
+            </div>
+            <div class="slide">
+                <img src="f0c82bb4654e4500978f0d09101544e1.jpg" alt="Tecno Spark 50">
+                <div class="slide-caption">Tecno Spark 50</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0018.jpg" alt="Tecno POP 20 (64Go)">
+                <div class="slide-caption">Tecno POP 20 (64Go)</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0019.jpg" alt="Tecno Spark 40 (128Go)">
+                <div class="slide-caption">Tecno Spark 40 (128Go)</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0020.jpg" alt="Tecno Spark 40 Pro (128Go)">
+                <div class="slide-caption">Tecno Spark 40 Pro (128Go)</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0032.jpg" alt="Tecno Spark 20 Pro+ (256Go)">
+                <div class="slide-caption">Tecno Spark 20 Pro+ (256Go)</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0015.jpg" alt="Accompagnement à la monétisation TikTok">
+                <div class="slide-caption">Accompagnement à la monétisation TikTok</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0016.jpg" alt="Chanson personnalisée pour toute occasion">
+                <div class="slide-caption">Chanson personnalisée pour toute occasion</div>
+            </div>
+            <div class="slide">
+                <img src="IMG-20260506-WA0017.jpg" alt="Cartes virtuelles et paiements en ligne">
+                <div class="slide-caption">Cartes virtuelles et paiements en ligne</div>
+            </div>
         </div>
 
         <!-- Flèches directionnelles du slider -->
@@ -521,4 +588,4 @@
         startTimer();
     </script>
 </body>
-</html>
+</html>
