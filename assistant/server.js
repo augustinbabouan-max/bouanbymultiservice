@@ -2,7 +2,7 @@
 const http = require('http');
 const KEY = process.env.GEMINI_API_KEY;
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
-const ORIGIN = 'https://augustinbabouan-max.github.io';
+const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app'];
 const SYSTEM = `Tu es l'assistant virtuel de Bouanby Multi-services. Tu es professionnel, chaleureux et dynamique.
 Réponds en français simple (ou dans la langue du client), en 1 à 4 phrases, sans markdown.
 INFORMATIONS SÛRES (les seules que tu peux affirmer sur l'entreprise) :
@@ -43,12 +43,13 @@ async function ask(messages) {
   throw new Error('aucune réponse');
 }
 http.createServer((req, res) => {
+  const origin = ORIGINS.includes(req.headers.origin) ? req.headers.origin : ORIGINS[0];
   if (req.method !== 'GET') res.on('finish', () => console.log(req.method, req.url, res.statusCode, req.headers.origin || '-'));
-  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(obj ? JSON.stringify(obj) : ''); };
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(obj ? JSON.stringify(obj) : ''); };
   if (req.method === 'OPTIONS') return send(204);
   if (req.method === 'GET') return send(200, { ok: true, cle: Boolean(KEY) });
   if (req.method !== 'POST' || req.url !== '/chat') return send(404, {});
-  if (req.headers.origin !== ORIGIN) return send(403, {});
+  if (!ORIGINS.includes(req.headers.origin)) return send(403, {});
   if (limited(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return send(429, {});
   let body = '';
   req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
