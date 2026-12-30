@@ -35,7 +35,7 @@ async function ask(messages) {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(20000),
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents })
     });
-    if (!r.ok) { console.error(model, r.status); continue; }
+    if (!r.ok) { console.error(model, r.status, (await r.text()).replaceAll(KEY, '***').slice(0, 300)); continue; }
     const j = await r.json();
     const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
     if (text) return text;
@@ -43,6 +43,7 @@ async function ask(messages) {
   throw new Error('aucune réponse');
 }
 http.createServer((req, res) => {
+  if (req.method !== 'GET') res.on('finish', () => console.log(req.method, req.url, res.statusCode, req.headers.origin || '-'));
   const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(obj ? JSON.stringify(obj) : ''); };
   if (req.method === 'OPTIONS') return send(204);
   if (req.method === 'GET') return send(200, { ok: true, cle: Boolean(KEY) });

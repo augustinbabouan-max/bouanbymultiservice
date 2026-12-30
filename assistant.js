@@ -18,12 +18,12 @@ box.querySelector('form').onsubmit = async ev => {
   const wait = add('bot', 'Écrit…');
   try {
     const r = await fetch(API + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-8) }), signal: AbortSignal.timeout(75000) });
-    if (!r.ok) throw 0;
+    if (!r.ok) throw new Error(r.status);
     const { reply } = await r.json(); wait.textContent = reply; history.push({ role: 'model', text: reply });
-  } catch {
+  } catch (err) {
     history.pop();
     wait.textContent = "Je ne peux pas répondre pour le moment. Notre équipe vous répond sur WhatsApp : ";
-    const a = el('a', '', '63 12 22 95'); a.href = WA; a.target = '_blank'; a.rel = 'noopener'; wait.append(a);
+    const a = el('a', '', '63 12 22 95'); a.href = WA; a.target = '_blank'; a.rel = 'noopener'; wait.append(a, el('small', '', ' (code : ' + (Number(err.message) || 'réseau') + ')'));
   }
   busy = false; log.scrollTop = log.scrollHeight;
 };
