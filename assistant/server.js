@@ -1,0 +1,61 @@
+// Relais entre le site et Gemini : la clé reste sur le serveur.
+const http = require('http');
+const KEY = process.env.GEMINI_API_KEY;
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
+const ORIGIN = 'https://augustinbabouan-max.github.io';
+const SYSTEM = `Tu es l'assistant virtuel de Bouanby Multi-services. Tu es professionnel, chaleureux et dynamique.
+Réponds en français simple (ou dans la langue du client), en 1 à 4 phrases, sans markdown.
+INFORMATIONS SÛRES (les seules que tu peux affirmer sur l'entreprise) :
+- Adresse : quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou (Burkina Faso). Promoteur : Augustin Babouan.
+- Contacts : WhatsApp 63 12 22 95 ; appel 64 00 25 90.
+- Boutique : ordinateurs Dell, téléphones (Tecno, itel, iPhone, Samsung), tablettes, accessoires. Stock et prix à confirmer. PC Dell Latitude E7250 i7 8Go/128Go SSD : 125 000 F CFA. PC Dell Latitude E7370 Core M3 8Go/256Go SSD : 120 000 F CFA.
+- Réparation de téléphones de toutes marques et maintenance informatique. Prix annoncé après diagnostic.
+- Sites vitrines, boutiques en ligne, applications web et mobiles, assistants IA. Réalisation : MonFaso Pro (histoire du Burkina).
+- Formations (Bouanby Informatique) : développement web, IA en local avec Ollama, hacking éthique débutant, sécurité Mobile Money. Dates et tarifs à confirmer.
+- Démarches : attestation de revenus des parents, FOSER et CampusFaso, certificat de nationalité, casier judiciaire, acte de naissance, CV et lettres, inscriptions aux concours. Service privé d'assistance, pas une administration.
+- Créations et services : chansons personnalisées, vidéos avec l'IA, cartes virtuelles, accompagnement TikTok.
+RÈGLES :
+- N'invente jamais un prix, un délai, un horaire, une garantie, une pièce à fournir ou une disponibilité. Si tu ne sais pas, dis-le et propose WhatsApp.
+- Ne demande jamais de mot de passe, code Mobile Money, numéro de CNIB ou de carte, et dis de ne pas les envoyer.
+- N'aide pas à pirater ou frauder. Reste sur les sujets liés à l'entreprise et au numérique.
+- Si on te le demande, dis que tu es un assistant automatique.`;
+const hits = new Map();
+let day = '', total = 0;
+function limited(ip) {
+  const now = Date.now(), d = new Date().toISOString().slice(0, 10);
+  if (d !== day) { day = d; total = 0; hits.clear(); }
+  const h = (hits.get(ip) || []).filter(t => now - t < 60000);
+  h.push(now); hits.set(ip, h);
+  return h.length > 8 || ++total > 800;
+}
+async function ask(messages) {
+  const contents = messages.slice(-8).map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 600) }] }));
+  for (const model of MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents })
+    });
+    if (!r.ok) { console.error(model, r.status); continue; }
+    const j = await r.json();
+    const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (text) return text;
+  }
+  throw new Error('aucune réponse');
+}
+http.createServer((req, res) => {
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(obj ? JSON.stringify(obj) : ''); };
+  if (req.method === 'OPTIONS') return send(204);
+  if (req.method === 'GET') return send(200, { ok: true, cle: Boolean(KEY) });
+  if (req.method !== 'POST' || req.url !== '/chat') return send(404, {});
+  if (req.headers.origin !== ORIGIN) return send(403, {});
+  if (limited(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return send(429, {});
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
+  req.on('end', async () => {
+    try {
+      const { messages } = JSON.parse(body);
+      if (!KEY) return send(503, {});
+      send(200, { reply: await ask(messages) });
+    } catch (e) { console.error(e.message); send(502, {}); }
+  });
+}).listen(process.env.PORT || 3000);
