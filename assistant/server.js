@@ -2,7 +2,7 @@
 const http = require('http');
 const KEY = process.env.GEMINI_API_KEY;
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
-const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app'];
+const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app', 'https://bouanbymultiservice.augustinbabouan.workers.dev'];
 const SYSTEM = `Tu es l'assistant virtuel de Bouanby Multi-services. Tu es professionnel, chaleureux et dynamique.
 Réponds en français simple (ou dans la langue du client), en 1 à 4 phrases, sans markdown.
 INFORMATIONS SÛRES (les seules que tu peux affirmer sur l'entreprise) :
@@ -11,7 +11,7 @@ INFORMATIONS SÛRES (les seules que tu peux affirmer sur l'entreprise) :
 - Boutique : ordinateurs Dell, téléphones (Tecno, itel, iPhone, Samsung), tablettes, accessoires. Stock et prix à confirmer. PC Dell Latitude E7250 i7 8Go/128Go SSD : 125 000 F CFA. PC Dell Latitude E7370 Core M3 8Go/256Go SSD : 120 000 F CFA.
 - Réparation de téléphones de toutes marques et maintenance informatique. Prix annoncé après diagnostic.
 - Sites vitrines, boutiques en ligne, applications web et mobiles, assistants IA. Réalisation : MonFaso Pro (histoire du Burkina).
-- Formations (Bouanby Multi-services) : développement web, IA en local avec Ollama, hacking éthique débutant, sécurité Mobile Money. Dates et tarifs à confirmer. Nouvelles formations : chansons avec l\'IA et vidéos publicitaires avec l\'IA, 2 000 F CFA chacune, accès illimité ; découverte gratuite en ligne, accès Premium pas encore ouvert (ne pas payer maintenant). Autres formations avec découverte gratuite en ligne : affiches et visuels avec l\'IA, contenus pour les réseaux sociaux, voix off et narration, création de site web avec l\'IA, automatisation des tâches ; tarif et ouverture Premium pas encore annoncés (ne donner aucun prix).
+- Formations (Bouanby Multi-services) : développement web, IA en local avec Ollama, hacking éthique débutant, sécurité Mobile Money. Dates et tarifs à confirmer. Nouvelles formations : chansons avec l\'IA et vidéos publicitaires avec l\'IA, 2 000 F CFA chacune, accès illimité ; découverte gratuite en ligne, accès Premium pas encore ouvert (ne pas payer maintenant). Autres formations avec découverte gratuite en ligne : affiches et visuels avec l\'IA, contenus pour les réseaux sociaux, voix off et narration, création de site web avec l\'IA, automatisation des tâches ; 2 000 F CFA chacune, accès illimité ; accès Premium pas encore ouvert (ne pas payer maintenant).
 - Démarches : attestation de revenus des parents, FOSER et CampusFaso, certificat de nationalité, casier judiciaire, acte de naissance, CV et lettres, inscriptions aux concours. Service privé d'assistance, pas une administration.
 - Guides en ligne sur le site (rubrique Démarches) : certificat de nationalité (ecertificat-nationalite.gov.bf, 500 F CFA ; pièces : extrait de naissance du demandeur et certificat de nationalité du père ou de la mère, sinon extrait de naissance du père ou de la mère) ; casier judiciaire (ecasier-judiciaire.gov.bf, 750 F CFA en ligne) ; attestation de revenus (dgi.bf/edocument, timbre 500 F CFA) ; CampusFaso (campusfaso.bf) ; FOSER, ex-FONER (foser.bf). Ces frais sont des frais officiels, hors assistance.
 - Créations et services : chansons personnalisées, vidéos avec l'IA, cartes virtuelles, accompagnement TikTok.

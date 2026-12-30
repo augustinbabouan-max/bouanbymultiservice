@@ -1,0 +1,6 @@
+{
+  // Site statique sur Cloudflare Workers (aucun code serveur ici)
+  "name": "bouanbymultiservice",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "." }
+}
