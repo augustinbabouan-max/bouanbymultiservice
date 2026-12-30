@@ -1,5 +1,6 @@
 // Relais entre le site et Gemini : la clé reste sur le serveur.
 const http = require('http');
+const acces = require('./acces');
 const KEY = process.env.GEMINI_API_KEY;
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
 const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app', 'https://bouanbymultiservice.augustinbabouan.workers.dev'];
@@ -19,6 +20,7 @@ RÈGLES :
 - N'invente jamais un prix, un délai, un horaire, une garantie, une pièce à fournir ou une disponibilité. Si tu ne sais pas, dis-le et propose WhatsApp.
 - Ne demande jamais de mot de passe, code Mobile Money, numéro de CNIB ou de carte, et dis de ne pas les envoyer.
 - N'aide pas à pirater ou frauder. Reste sur les sujets liés à l'entreprise et au numérique.
+- Un client qui a reçu un code d\'accès ouvre son cours à la page « Mon cours » (acces.html).
 - Si on te le demande, dis que tu es un assistant automatique.`;
 const hits = new Map();
 let day = '', total = 0;
@@ -49,12 +51,16 @@ http.createServer((req, res) => {
   const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(obj ? JSON.stringify(obj) : ''); };
   if (req.method === 'OPTIONS') return send(204);
   if (req.method === 'GET') return send(200, { ok: true, cle: Boolean(KEY) });
-  if (req.method !== 'POST' || req.url !== '/chat') return send(404, {});
+  if (req.method !== 'POST' || !['/chat', '/cours', '/code'].includes(req.url)) return send(404, {});
   if (!ORIGINS.includes(req.headers.origin)) return send(403, {});
-  if (limited(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return send(429, {});
+  if (req.url === '/chat' && limited(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return send(429, {});
   let body = '';
   req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
   req.on('end', async () => {
+    if (req.url !== '/chat') {
+      try { return send(...acces.handle(req.url, JSON.parse(body))); }
+      catch (e) { console.error(e.message); return send(400, { error: 'Demande impossible.' }); }
+    }
     try {
       const { messages } = JSON.parse(body);
       if (!KEY) return send(503, {});
