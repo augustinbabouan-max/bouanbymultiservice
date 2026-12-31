@@ -4,7 +4,9 @@ function show(v) {
   sections(views, v);
   $('tabs').hidden = $('providers').hidden = !['login', 'signup'].includes(v);
 }
-const enter = r => { session.set(r.token, remember); location.href = r.user.admin ? 'admin.html' : 'espace.html'; };
+// Après connexion, retour à la page demandée (uniquement une page du site).
+const next = (new URLSearchParams(location.search).get('next') || '').match(/^[a-z-]+\.html$/)?.[0];
+const enter = r => { session.set(r.token, remember); location.href = next && next !== 'compte.html' ? next : r.user.admin ? 'admin.html' : 'espace.html'; };
 
 function cooldown() {
   let s = 60; const b = $('resend');
