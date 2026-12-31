@@ -9,7 +9,11 @@ const reply = (status, error) => Response.json(error ? { error } : { ok: true },
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/_mail') return env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    // Chaque boutique a son adresse : /b/nom-de-la-boutique (et /gerer pour le commerçant).
+    const shop = url.pathname.match(/^\/b\/[a-z0-9-]+(\/gerer)?\/?$/);
+    if (shop) return env.ASSETS.fetch(new Request(new URL(shop[1] ? '/gerer' : '/vitrine', url), { headers: request.headers }));
+    if (url.pathname !== '/_mail') return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return reply(405, 'POST uniquement');
     let d;
     try { d = await request.json(); } catch { return reply(400, 'demande invalide'); }

@@ -1,0 +1,57 @@
+const slug = slugFromPath(), tabs = ['list', 'product', 'shop'];
+let data, editing = null, readShop;
+const call = (path, extra = {}) => api(path, { slug, key: shopKey.get(slug), ...extra });
+const ask = () => { shopKey.set(slug, ''); $('app').hidden = true; $('login').hidden = false; };
+const guard = work => async (...a) => { try { await work(...a); } catch (e) { if (e.status === 403) ask(); say(e.message); } };
+const link = location.origin + '/b/' + slug;
+
+async function load() {
+  data = await call('/boutique/gerer');
+  const s = data.shop;
+  document.body.dataset.color = s.color; $('name').textContent = s.name;
+  const online = data.state === 'en ligne';
+  $('status').replaceChildren(el('p', {}, el('b', { textContent: 'Boutique ' + data.state }), data.until ? ` · jusqu’au ${new Date(data.until).toLocaleDateString('fr-FR')}` : ''),
+    el('p', { textContent: `${data.products.length} produit(s). Votre lien : ${link}` }),
+    button('Copier le lien', async () => { await navigator.clipboard.writeText(link); say('Lien copié.', true); }, 'soft'),
+    ...(online ? [] : [el('p', { className: 'note', textContent: `Votre lien sera ouvert au public après vérification du paiement${data.tarif.price !== null ? ' de ' + money(data.tarif.price) : ' (tarif confirmé sur WhatsApp)'}. Avant cela : ${data.max} produits au maximum.` }),
+      el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Demander l’activation', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite activer ma boutique « ${s.name} » : ${link}`) })]));
+  $('cats').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].map(value => el('option', { value })));
+  list();
+}
+function list() {
+  const words = $('search').value.toLowerCase(), found = data.products.filter(p => p.name.toLowerCase().includes(words));
+  $('items').replaceChildren(...(found.length ? found.map(p => el('article', { className: 'p' },
+    el('div', { className: 'pic' }, p.image ? el('img', { src: picture(p.image), alt: '', loading: 'lazy' }) : '🛍️'),
+    el('div', { className: 'body' }, el('h3', { textContent: p.name }), el('p', { textContent: (p.price === null ? 'Sans prix' : money(p.price)) + (p.promo !== null ? ' · promo ' + money(p.promo) : '') + (p.available ? '' : ' · indisponible') }),
+      button('Modifier', () => edit(p), ''), button('Supprimer', guard(async () => { if (!confirm(`Supprimer « ${p.name} » ?`)) return; await call('/boutique/supprimer-produit', { id: p.id }); await load(); say('Produit supprimé.', true); }), 'danger'))))
+    : [el('p', { textContent: 'Aucun produit. Touchez « Ajouter un produit ».' })]));
+}
+function edit(p) {
+  editing = p; $('product').reset();
+  $('form-title').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
+  if (p) { for (const f of ['name', 'category', 'description', 'price', 'promo']) $('f-' + f).value = p[f] ?? ''; $('f-available').checked = p.available; }
+  $('remove-line').hidden = !p?.image;
+  sections(tabs, 'product');
+}
+$('tab-list').onclick = () => sections(tabs, 'list');
+$('tab-product').onclick = () => edit(null);
+$('tab-shop').onclick = () => { const box = $('fields'); box.replaceChildren(); readShop = shopForm(box, data.shop); sections(tabs, 'shop'); };
+$('search').oninput = list;
+onSubmit($('login'), async () => {
+  const r = await api('/boutique/connexion', { slug, password: $('password').value });
+  shopKey.set(slug, r.key); $('login').reset(); await load(); $('login').hidden = true; $('app').hidden = false; sections(tabs, 'list');
+});
+onSubmit($('product'), guard(async () => {
+  await call('/boutique/produit', { id: editing?.id, image: await shrink($('f-image').files[0]), removeImage: $('f-remove').checked, name: $('f-name').value, category: $('f-category').value,
+    description: $('f-description').value, price: $('f-price').value, promo: $('f-promo').value, available: $('f-available').checked });
+  editing = null; $('product').reset(); await load(); sections(tabs, 'list'); say('Produit publié.', true);
+}));
+onSubmit($('shop'), guard(async () => { await call('/boutique/infos', await readShop()); await load(); sections(tabs, 'list'); say('Boutique mise à jour.', true); }));
+$('logout').onclick = async () => { try { await call('/boutique/deconnexion'); } catch {} ask(); say(''); };
+$('view').href = '/b/' + slug;
+(async () => {
+  if (!shopKey.get(slug)) return ask();
+  say('Chargement…', true);
+  try { await load(); $('app').hidden = false; sections(tabs, 'list'); }
+  catch (e) { if (e.status === 403) ask(); say(e.message); }
+})();

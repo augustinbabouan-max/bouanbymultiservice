@@ -1,4 +1,4 @@
-const tabs = ['stats', 'users', 'courses', 'certs', 'log'];
+const tabs = ['stats', 'users', 'courses', 'certs', 'shops', 'log'];
 let data;
 const opened = new Set();
 const date = d => new Date(d).toLocaleDateString('fr-FR');
@@ -103,3 +103,17 @@ onSubmit($('code'), async () => {
     await refresh(); $('app').hidden = false; sections(tabs, 'stats');
   } catch (e) { if (e.status === 401) leave(); else say(e.message); }
 })();
+
+// Boutiques des clients : tarif et activation après vérification du paiement.
+async function shops() {
+  const d = await api('/admin/boutiques');
+  $('t-price').value = d.tarif.price ?? ''; $('t-months').value = d.tarif.months;
+  const set = (s, status, question) => async () => { if (!confirm(question)) return; try { await api('/admin/boutique', { slug: s.slug, status }); await shops(); say('Enregistré.', true); } catch (e) { say(e.message); } };
+  $('shoplist').replaceChildren(...(d.shops.length ? d.shops.map(s => el('article', { className: 'card' }, el('h3', { textContent: s.name }),
+    el('p', { textContent: `${s.state} · ${s.products} produit(s) · ${s.owner} · WhatsApp +${s.phone}${s.until ? ' · jusqu’au ' + new Date(s.until).toLocaleDateString('fr-FR') : ''}` }),
+    el('a', { className: 'btn line2', href: '/b/' + s.slug, target: '_blank', textContent: 'Voir' }),
+    button('Paiement vérifié : activer', set(s, 'active', `Avez-vous bien reçu l’argent pour « ${s.name} » ?`), 'btn gold'),
+    button('Suspendre', set(s, 'suspended', `Suspendre « ${s.name} » ?`), 'btn line2'))) : [el('p', { textContent: 'Aucune boutique pour le moment.' })]));
+}
+onSubmit($('tarif'), async () => { await api('/admin/tarif', { price: $('t-price').value, months: $('t-months').value }); await shops(); say('Tarif enregistré.', true); });
+$('tab-shops').addEventListener('click', () => shops().catch(e => say(e.message)));

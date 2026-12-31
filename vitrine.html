@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique en ligne</title><meta name="description" content="Boutique en ligne : catalogue et commande sur WhatsApp."><link rel="stylesheet" href="/boutique.css"></head><body>
+<header><img id="logo" alt="" hidden><b id="name">Boutique</b><button type="button" class="gold" id="open-cart">🛒 Panier (<span id="count">0</span>)</button></header>
+<main><p class="msg-line" id="msg" role="status"></p><div id="page" hidden>
+<p class="box" id="preview" hidden>Aperçu privé : cette boutique n’est pas encore visible par le public.</p>
+<section class="hero"><h1 id="title"></h1><p id="slogan"></p><a class="btn gold" href="#products">Voir nos produits</a></section>
+<section class="box" id="about-box"><h2>Bienvenue</h2><p id="about"></p></section>
+<section id="products"><h2>Nos produits</h2><input type="search" id="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit"><div class="bar" id="cats"></div>
+<label>Trier<select id="sort"><option value="new">Récents</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></label><div class="grid" id="list"></div></section>
+<section class="box"><h2>Comment commander</h2><p>1. Ajoutez vos produits au panier.<br>2. Envoyez la commande sur WhatsApp.<br>3. La boutique confirme le prix, la disponibilité, la livraison et le paiement.</p><p class="note">Ne communiquez jamais votre code secret ni un code OTP.</p></section>
+<section class="box" id="contact"></section></div></main>
+<div class="sheet" id="cart" hidden><div class="row"><b>Mon panier</b><button type="button" class="soft" data-close="cart">Fermer</button></div><div id="lines"></div><p class="price" id="total"></p><label>Votre nom<input id="c-name" maxlength="60"></label><label>Quartier ou lieu de livraison (facultatif)<input id="c-place" maxlength="120"></label><button type="button" class="wa" id="order">Commander sur WhatsApp</button></div>
+<button type="button" class="fab" id="open-chat" hidden>💬 Assistant</button>
+<div class="sheet" id="chat" hidden><div class="row"><b>Assistant de la boutique</b><button type="button" class="soft" data-close="chat">Fermer</button></div><p class="note">Réponses automatiques : confirmez prix et disponibilité sur WhatsApp.</p><div class="chat" id="talk"></div><form id="ask"><label>Votre question<input id="question" maxlength="400" required></label><button class="main">Envoyer</button></form></div>
+<footer><span id="copy"></span><br><a id="report" target="_blank" rel="noopener">Signaler cette boutique</a></footer>
+<script src="/auth.js"></script><script src="/boutique-commun.js"></script><script src="/vitrine.js"></script></body></html>

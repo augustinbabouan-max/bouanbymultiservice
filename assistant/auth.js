@@ -201,4 +201,4 @@ async function account(url, d, user, token) {
   }
   return null;
 }
-module.exports = { register, resend, verify, login, forgot, reset, google, account, userOf, profile, journal, fail };
+module.exports = { register, resend, verify, login, forgot, reset, google, account, userOf, profile, journal, fail, limit, hash, matches, passwordOf };
