@@ -34,6 +34,9 @@ function init(courses) {
   return ready ||= (async () => {
     await pool.query(SCHEMA);
     for (const [id, title] of Object.entries(courses)) await q('INSERT INTO courses(id,title,published) VALUES($1,$2,true) ON CONFLICT DO NOTHING', [id, title]);
+    const pack = require('./pack');
+    for (const [id, c] of Object.entries(pack.PACKS)) if (pack.has(id)) await q('INSERT INTO courses(id,title,summary,price,published,quiz) VALUES($1,$2,$3,$4,true,$5) ON CONFLICT DO NOTHING',
+      [id, c.title, c.summary, c.price, JSON.stringify(pack.content(id).quiz)]);
     return true;
   })().catch(e => { ready = null; throw e; });
 }

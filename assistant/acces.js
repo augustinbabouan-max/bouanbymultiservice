@@ -24,12 +24,14 @@ function codeFor(course, phone) {
   return c.slice(0, 5) + '-' + c.slice(5);
 }
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(a).digest(), crypto.createHash('sha256').update(b).digest());
-function read(course) {
-  const raw = fs.readFileSync(path.join(__dirname, 'cours', course + '.enc'));
+function decrypt(file, encoding = 'utf8') {
+  const raw = fs.readFileSync(path.join(__dirname, file));
   const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(process.env.COURSES_KEY, 'hex'), raw.subarray(0, 12));
   d.setAuthTag(raw.subarray(12, 28));
-  return Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8');
+  const out = Buffer.concat([d.update(raw.subarray(28)), d.final()]);
+  return encoding ? out.toString(encoding) : out;
 }
+const read = course => decrypt('cours/' + course + '.enc');
 // Accès par numéro et code (clients sans compte). Limite globale des essais ratés.
 let fails = [];
 function handle(data) {
@@ -44,4 +46,4 @@ function handle(data) {
   return [200, { title: COURSES[course], html: read(course) }];
 }
 const hasDoc = id => Object.hasOwn(COURSES, id) && Boolean(process.env.COURSES_KEY);
-module.exports = { handle, COURSES, hasDoc, read, codeFor, phoneOf };
+module.exports = { handle, COURSES, hasDoc, read, decrypt, codeFor, phoneOf };

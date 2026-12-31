@@ -1,3 +1,4 @@
+const photos = ['hacking-ethique', 'developpement-web', 'ia-ollama', 'mobile-money', 'applications'];
 const tabs = ['home', 'catalog', 'certs', 'settings'];
 let me, data, course;
 const date = d => new Date(d).toLocaleDateString('fr-FR');
@@ -6,7 +7,7 @@ const run = work => async () => { try { await work(); } catch (e) { if (e.status
 const percent = c => c.lessons ? Math.min(100, Math.round(100 * c.done / c.lessons)) : 0;
 
 function card(c) {
-  const kids = [el('h3', { textContent: c.title }), c.summary && el('p', { textContent: c.summary })];
+  const kids = [photos.includes(c.id) && el('img', { className: 'thumb', src: `images/${c.id}.webp`, alt: '', loading: 'lazy' }), el('h3', { textContent: c.title }), c.summary && el('p', { textContent: c.summary })];
   if (c.active) kids.push(el('progress', { max: 100, value: percent(c) }), el('p', { className: 'note', textContent: `${percent(c)} % terminé` }), button(c.done ? 'Continuer' : 'Commencer', run(() => openCourse(c.id)), 'btn dark'));
   else if (c.active === false) kids.push(el('p', { className: 'badge2', textContent: 'Demande envoyée, en attente de validation' }),
     el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Confirmer sur WhatsApp', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite suivre « ${c.title} ». Mon compte : ${me.email}`) }));
@@ -42,6 +43,9 @@ async function openCourse(id) {
   say('Ouverture…', true);
   course = { id, ...await api('/formation', { course: id }) };
   const kids = [button('← Mon espace', run(async () => { await refresh(); show('home'); }), 'linkish'), el('h2', { textContent: course.title })];
+  if (course.pdf) kids.push(el('p', { className: 'note', textContent: 'Étudiez les leçons ici, puis gardez le pack complet en PDF.' }),
+    el('div', { className: 'actions' }, button('⬇ Pack complet (PDF)', run(() => download(course.id)), 'btn gold'),
+      el('a', { className: 'btn line2', href: `guides/${course.id}.pdf`, target: '_blank', textContent: 'Guide gratuit (PDF)' })));
   let module = '';
   for (const l of course.lessons) {
     if (l.module !== module) { module = l.module; kids.push(el('h3', { textContent: module })); }
@@ -51,6 +55,14 @@ async function openCourse(id) {
   if (!course.lessons.length) kids.push(el('p', { textContent: 'Les leçons de cette formation sont en préparation.' }));
   if (course.quiz.length) kids.push(quizForm());
   $('view').replaceChildren(...kids); show('view');
+}
+async function download(id) {
+  say('Préparation du document…', true);
+  const d = await api('/pack', { course: id });
+  const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.data), c => c.charCodeAt(0))], { type: 'application/pdf' }));
+  const a = el('a', { href: url, download: d.name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  say('Document téléchargé. Il est réservé à votre usage personnel.', true);
 }
 function quizForm() {
   const form = el('form', { className: 'auth' }, el('h3', { textContent: 'Évaluation finale (70 % pour réussir)' }));

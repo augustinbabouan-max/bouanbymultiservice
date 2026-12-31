@@ -4,9 +4,13 @@ const { q } = require('./db');
 const { journal, fail } = require('./auth');
 const { hasDoc, read, codeFor, phoneOf } = require('./acces');
 
+const pack = require('./pack');
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 const link = v => { const s = clean(v, 500); if (s && !/^https:\/\/[^\s<>"]+$/.test(s)) throw fail(400, 'Les liens doivent commencer par https://'); return s; };
+const packLessons = id => pack.has(id) ? pack.content(id).lessons : [];
+const builtIn = id => (hasDoc(id) ? 1 : 0) + packLessons(id).length;
 const lessonsOf = async id => [
+  ...packLessons(id).map(({ id, module, title }) => ({ id, module, title })),
   ...(hasDoc(id) ? [{ id: 'doc', module: 'Cours complet', title: 'Le cours pas à pas' }] : []),
   ...(await q('SELECT id::text, module, title FROM lessons WHERE course_id=$1 ORDER BY position, id', [id]))
 ];
@@ -41,7 +45,7 @@ async function learner(url, d, user) {
       (SELECT count(*) FROM progress p WHERE p.user_id=$1 AND p.course_id=c.id)::int AS done
       FROM courses c LEFT JOIN enrollments e ON e.course_id=c.id AND e.user_id=$1
       WHERE c.published OR e.active ORDER BY c.title`, [user.id]);
-    for (const c of courses) { c.lessons += hasDoc(c.id) ? 1 : 0; c.active = user.admin ? true : c.active; }
+    for (const c of courses) { c.lessons += builtIn(c.id); c.active = user.admin ? true : c.active; }
     return {
       courses,
       certificates: await q('SELECT number, title, name, issued FROM certificates WHERE user_id=$1 ORDER BY issued DESC', [user.id]),
@@ -59,14 +63,22 @@ async function learner(url, d, user) {
     const c = await allowed(user, d.course);
     const done = (await q('SELECT lesson FROM progress WHERE user_id=$1 AND course_id=$2', [user.id, c.id])).map(r => r.lesson);
     const [result] = await q('SELECT score, passed FROM results WHERE user_id=$1 AND course_id=$2', [user.id, c.id]);
-    return { title: c.title, lessons: await lessonsOf(c.id), done, quiz: c.quiz.map(x => ({ question: x.question, options: x.options })), result: result || null };
+    return { title: c.title, pdf: pack.has(c.id), lessons: await lessonsOf(c.id), done, quiz: c.quiz.map(x => ({ question: x.question, options: x.options })), result: result || null };
   }
   if (url === '/lecon') {
     const c = await allowed(user, d.course);
     if (d.lesson === 'doc' && hasDoc(c.id)) return { html: read(c.id) };
+    const ready = packLessons(c.id).find(l => l.id === d.lesson);
+    if (ready) return { html: ready.html };
     const [l] = await q('SELECT title, body, video, resource FROM lessons WHERE course_id=$1 AND id::text=$2', [c.id, clean(d.lesson, 20)]);
     if (!l) throw fail(404, 'Leçon introuvable.');
     return l;
+  }
+  if (url === '/pack') {
+    const c = await allowed(user, d.course);
+    if (!pack.has(c.id)) throw fail(404, 'Aucun document pour cette formation.');
+    await journal(user.id, 'PDF téléchargé : ' + c.title);
+    return { name: 'Bouanby-' + c.id + '-pack-complet.pdf', data: pack.pdf(c.id).toString('base64') };
   }
   if (url === '/terminer') {
     const c = await allowed(user, d.course);

@@ -89,3 +89,9 @@ fieldset{border:1px solid #d7deea;border-radius:10px;padding:10px;margin-bottom:
 .certificate{background:#fff;border:8px double #0a192f;border-radius:6px;padding:26px 16px;text-align:center}.certificate .brandline{letter-spacing:3px;font-weight:700;color:#b58900}.certificate .who{font-size:1.6rem;font-weight:700;margin:8px 0}
 #view>.toggle{margin-top:8px}
 @media print{#menu,#admin-link,#view>.linkish,#msg{display:none!important}}
+
+.thumb{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;object-position:top;border-radius:10px;margin-bottom:10px}
+.banner.photo{max-width:420px;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.lesson pre{background:#0a192f;color:#e6edf7;padding:12px;border-radius:10px;overflow-x:auto;font:14px/1.5 monospace;margin-top:4px}.lesson code{background:#eef2f8;border-radius:4px;padding:0 4px;font-family:monospace}
+.codelabel{font-weight:700;font-size:.85rem}.see{color:#4a5568;font-style:italic}.box{border-radius:12px;padding:12px 14px;margin-top:14px;border-left:4px solid}.box.obj{background:#eef4ff;border-color:#1d4ed8}.box.keep{background:#fff7d6;border-color:#d4a400}.box.ex{background:#eaf7ee;border-color:#15803d}
+.lesson details{border:1px solid #d7deea;margin-top:10px}.lesson iframe.demo{width:100%;height:300px;border:1px solid #c5cedb;border-radius:8px;background:#fff;margin-top:10px}
