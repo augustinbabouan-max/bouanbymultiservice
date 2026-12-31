@@ -24,9 +24,13 @@ export async function send(connect, { user, pass, to, subject, html }) {
     await say(`MAIL FROM:<${user}>`, '250');
     await say(`RCPT TO:<${to}>`, '250');
     await say('DATA', '354');
-    const body = b64(html).replace(/.{76}/g, '$&\r\n');
-    await say([`From: Bouanby Multi-services <${user}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
-      `Message-ID: <${crypto.randomUUID()}@gmail.com>`, 'MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, '.'].join('\r\n'), '250');
+    // Une version texte accompagne la version mise en forme : les filtres anti-spam la demandent.
+    const text = html.replace(/<a href="([^"]+)">([^<]*)<\/a>/g, '$2 : $1').replace(/<\/(p|h2)>/g, '\n\n').replace(/<[^>]+>/g, '').trim();
+    const limit = 'bm-' + crypto.randomUUID();
+    const part = (type, content) => [`--${limit}`, `Content-Type: ${type}; charset=UTF-8`, 'Content-Transfer-Encoding: base64', '', b64(content).replace(/.{76}/g, '$&\r\n')];
+    // Gmail ajoute lui-même l'identifiant du message.
+    await say([`From: Bouanby Multiservices <${user}>`, `To: <${to}>`, `Reply-To: <${user}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
+      'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${limit}"`, '', ...part('text/plain', text), ...part('text/html', html), `--${limit}--`, '.'].join('\r\n'), '250');
     await writer.write(encoder.encode('QUIT\r\n'));
   } finally {
     await socket.close().catch(() => {});

@@ -68,8 +68,8 @@ async function userOf(token) {
 }
 
 const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-const sendCode = (email, code) => mail.send(email, 'Votre code de vérification : ' + code,
-  `<h2>Bouanby Multi-services</h2><p>Votre code de vérification est :</p><p style="font-size:30px;font-weight:bold;letter-spacing:6px">${code}</p><p>Il expire dans 10 minutes. Si vous n'avez rien demandé, ignorez ce message et ne le partagez avec personne.</p>`);
+const sendCode = (email, code) => mail.send(email, 'Votre code Bouanby : ' + code,
+  `<h2>Bouanby Multi-services</h2><p>Bonjour, voici le code demandé pour créer votre compte Bouanby Multiservices :</p><p style="font-size:30px;font-weight:bold;letter-spacing:6px">${code}</p><p>Il expire dans 10 minutes. Ne le partagez avec personne. Si vous n'avez rien demandé, ignorez ce message.</p><p>Bouanby Multiservices, Nadialpoun, Koudougou (Burkina Faso)</p>`);
 
 // Le compte n'est créé qu'après le bon code. Le « ticket » lie le code à l'appareil qui s'inscrit.
 async function register(d, ip) {
