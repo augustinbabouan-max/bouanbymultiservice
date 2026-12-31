@@ -3,6 +3,8 @@ const http = require('http');
 const acces = require('./acces');
 const KEY = process.env.GEMINI_API_KEY;
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
+// Noms (jamais les valeurs) des réglages présents, pour vérifier la configuration.
+console.log('ENV-NOMS', JSON.stringify(Object.keys(process.env).filter(k => /google|gmail|smtp|mail|client|pass|admin|secret|database|supabase|otp/i.test(k))));
 const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app', 'https://bouanbymultiservice.augustinbabouan.workers.dev'];
 const SYSTEM = `Tu es l'assistant virtuel de Bouanby Multi-services. Tu es professionnel, chaleureux et dynamique.
 Réponds en français simple (ou dans la langue du client), en 1 à 4 phrases, sans markdown.
