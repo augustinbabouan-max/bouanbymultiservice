@@ -76,3 +76,6 @@ http.createServer((req, res) => {
     }
   });
 }).listen(process.env.PORT || 3000);
+
+// Prépare les tables dès le démarrage et le signale dans les journaux.
+require('./db').init(acces.COURSES).then(ok => console.log(ok ? 'BASE prête' : 'BASE absente')).catch(e => console.error('BASE erreur', e.message));
