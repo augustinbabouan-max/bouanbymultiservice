@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon espace | Bouanby Multi-services</title><meta name="description" content="Votre espace apprenant Bouanby Multiservices."><meta name="robots" content="noindex">
+<link rel="icon" href="IMG-20260506-WA0036.jpg"><link rel="stylesheet" href="style.css"></head><body class="screen">
+<header><a class="brand" href="index.html" aria-label="Retour">← <span>Mon espace</span></a>
+<button id="m" aria-expanded="false" aria-controls="nav">☰ Menu</button><nav id="nav"><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="reparation.html">Réparation et maintenance</a><a href="web-mobile.html">Sites web et applications</a><a href="formations.html">Formations</a><a href="demarches.html">Démarches étudiantes</a><a href="creations.html">Créations et services numériques</a><a href="assistant.html">Assistant IA</a><a href="faq.html">Questions fréquentes</a><a href="compte.html">Mon compte</a></nav></header>
+<main><section class="hero"><h1>Bonjour <span id="hello"></span></h1><p id="mail"></p></section>
+<section id="app" hidden><a class="btn gold" id="admin-link" href="admin.html" hidden>Ouvrir l'administration</a>
+<div class="filters" id="menu"><button type="button" id="tab-home">Tableau de bord</button><button type="button" id="tab-catalog">Formations</button><button type="button" id="tab-certs">Certificats</button><button type="button" id="tab-settings">Profil</button></div>
+<div id="home"><div class="stats"><div><b id="s-courses">0</b>formations suivies</div><div><b id="s-progress">0 %</b>progression</div><div><b id="s-certs">0</b>certificats</div></div><h2>Mes formations</h2><div class="grid" id="mine"></div><h2 class="top">Historique</h2><ul class="check" id="history"></ul></div>
+<div id="catalog"><h2>Formations disponibles</h2><div class="grid" id="others"></div></div>
+<div id="certs"><h2>Mes certificats</h2><div class="grid" id="certlist"></div></div>
+<div id="settings"><div class="auth"><form id="profile"><h2>Mon profil</h2><label>Prénom<input id="p-first" required maxlength="40"></label><label>Nom<input id="p-last" required maxlength="40"></label><button class="main">Enregistrer</button></form></div>
+<div class="auth"><form id="password"><h2>Changer de mot de passe</h2><label>Mot de passe actuel<input id="p-current" type="password" autocomplete="current-password" required></label><label>Nouveau mot de passe<input id="p-new" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirmer<input id="p-new2" type="password" autocomplete="new-password" minlength="8" required></label><button class="main">Changer</button></form>
+<form id="remove"><h3>Supprimer mon compte</h3><p>Définitif. Écrivez SUPPRIMER pour confirmer.</p><label>Confirmation<input id="p-confirm" required></label><button class="main danger">Supprimer mon compte</button></form></div>
+<button type="button" class="btn line2" id="logout">Se déconnecter</button></div>
+<div id="view" hidden></div></section><section><p id="msg" class="msg-line" role="status"></p></section></main><footer><p><strong>Bouanby Multi-services</strong><br>Quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou</p>
+<p><a href="faq.html">Questions fréquentes (FAQ)</a> · <a href="index.html">Accueil</a></p>
+<p>+226 64 00 25 90 · +226 63 12 22 95<br>Promoteur : Augustin Babouan</p><p>© <span id="y">2026</span> Bouanby Multi-services</p></footer>
+<script>const b=document.getElementById('m'),n=document.getElementById('nav');b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));document.getElementById('y').textContent=new Date().getFullYear();</script>
+<script src="auth.js"></script><script src="espace.js"></script></body></html>

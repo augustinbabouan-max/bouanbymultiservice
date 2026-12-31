@@ -6,3 +6,4 @@ node_modules
 wrangler.jsonc
 assistant/
 README.md
+worker/

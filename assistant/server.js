@@ -1,10 +1,9 @@
 // Relais entre le site et Gemini : la clé reste sur le serveur.
 const http = require('http');
 const acces = require('./acces');
+const api = require('./api');
 const KEY = process.env.GEMINI_API_KEY;
 const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
-// Noms (jamais les valeurs) des réglages présents, pour vérifier la configuration.
-console.log('ENV-NOMS', JSON.stringify(Object.keys(process.env).filter(k => /google|gmail|smtp|mail|client|pass|admin|secret|database|supabase|otp/i.test(k))));
 const ORIGINS = ['https://augustinbabouan-max.github.io', 'https://bouanbymultiservice.vercel.app', 'https://bouanbymultiservice.augustinbabouan.workers.dev'];
 const SYSTEM = `Tu es l'assistant virtuel de Bouanby Multi-services. Tu es professionnel, chaleureux et dynamique.
 Réponds en français simple (ou dans la langue du client), en 1 à 4 phrases, sans markdown.
@@ -23,7 +22,7 @@ RÈGLES :
 - Ne demande jamais de mot de passe, code Mobile Money, numéro de CNIB ou de carte, et dis de ne pas les envoyer.
 - N'aide pas à pirater ou frauder. Reste sur les sujets liés à l'entreprise et au numérique.
 - Un client qui a reçu un code d\'accès ouvre son cours à la page « Mon cours » (acces.html).
-- On crée un compte ou on se connecte (e-mail et mot de passe, ou Google) à la page « Mon compte » (compte.html), qui propose aussi « Mot de passe oublié ».
+- On crée un compte ou on se connecte (e-mail et mot de passe, ou Google) à la page « Mon compte » (compte.html), qui propose aussi « Mot de passe oublié » ; l\'espace apprenant est à la page espace.html.
 - Si on te le demande, dis que tu es un assistant automatique.`;
 const hits = new Map();
 let day = '', total = 0;
@@ -49,25 +48,31 @@ async function ask(messages) {
   throw new Error('aucune réponse');
 }
 http.createServer((req, res) => {
-  const origin = ORIGINS.includes(req.headers.origin) ? req.headers.origin : ORIGINS[0];
+  const known = ORIGINS.includes(req.headers.origin);
   if (req.method !== 'GET') res.on('finish', () => console.log(req.method, req.url, res.statusCode, req.headers.origin || '-'));
-  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' }); res.end(obj ? JSON.stringify(obj) : ''); };
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': known ? req.headers.origin : ORIGINS[0], 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' }); res.end(obj ? JSON.stringify(obj) : ''); };
   if (req.method === 'OPTIONS') return send(204);
   if (req.method === 'GET') return send(200, { ok: true, cle: Boolean(KEY) });
-  if (req.method !== 'POST' || !['/chat', '/cours', '/code', '/moi', '/admin/comptes', '/admin/acces'].includes(req.url)) return send(404, {});
-  if (!ORIGINS.includes(req.headers.origin)) return send(403, {});
-  if (req.url === '/chat' && limited(String(req.headers['x-forwarded-for'] || '').split(',')[0])) return send(429, {});
+  if (req.method !== 'POST') return send(404, {});
+  if (!known) return send(403, {});
+  // La dernière adresse est ajoutée par l'hébergeur ; les précédentes peuvent être inventées par le client.
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+  if (req.url === '/chat' && limited(ip)) return send(429, {});
   let body = '';
-  req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
+  req.on('data', c => { body += c; if (body.length > 60000) req.destroy(); });
   req.on('end', async () => {
-    if (req.url !== '/chat') {
-      try { return send(...await acces.handle(req.url, JSON.parse(body || '{}'), String(req.headers.authorization || '').replace(/^Bearer /, ''))); }
-      catch (e) { console.error(e.message); return send(400, { error: 'Demande impossible.' }); }
-    }
     try {
-      const { messages } = JSON.parse(body);
-      if (!KEY) return send(503, {});
-      send(200, { reply: await ask(messages) });
-    } catch (e) { console.error(e.message); send(502, {}); }
+      const data = JSON.parse(body || '{}');
+      if (req.url === '/chat') {
+        if (!KEY) return send(503, {});
+        return send(200, { reply: await ask(data.messages) });
+      }
+      if (req.url === '/cours') return send(...acces.handle(data));
+      send(...await api.handle(req.url, data, String(req.headers.authorization || '').replace(/^Bearer /, ''), ip));
+    } catch (e) {
+      console.error(req.url, e.message);
+      if (req.url === '/chat') return send(502, {});
+      send(e.status || 500, { error: e.status ? e.message : 'Une erreur est survenue. Réessayez.' });
+    }
   });
 }).listen(process.env.PORT || 3000);

@@ -1,6 +1,7 @@
 {
-  // Site statique sur Cloudflare Workers (aucun code serveur ici)
+  // Site statique, plus un petit relais e-mail (worker/index.js) pour l'adresse /_mail
   "name": "bouanbymultiservice",
   "compatibility_date": "2026-12-30",
-  "assets": { "directory": "." }
+  "main": "worker/index.js",
+  "assets": { "directory": ".", "binding": "ASSETS" }
 }

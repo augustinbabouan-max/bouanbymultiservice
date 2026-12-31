@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration | Bouanby Multi-services</title><meta name="description" content="Administration Bouanby Multi-services."><meta name="robots" content="noindex">
+<title>Administration | Bouanby Multi-services</title><meta name="description" content="Administration Bouanby Multiservices."><meta name="robots" content="noindex">
 <link rel="icon" href="IMG-20260506-WA0036.jpg"><link rel="stylesheet" href="style.css"></head><body class="screen">
 <header><a class="brand" href="index.html" aria-label="Retour">← <span>Administration</span></a>
 <button id="m" aria-expanded="false" aria-controls="nav">☰ Menu</button><nav id="nav"><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="reparation.html">Réparation et maintenance</a><a href="web-mobile.html">Sites web et applications</a><a href="formations.html">Formations</a><a href="demarches.html">Démarches étudiantes</a><a href="creations.html">Créations et services numériques</a><a href="assistant.html">Assistant IA</a><a href="faq.html">Questions fréquentes</a><a href="compte.html">Mon compte</a></nav></header>
-<main><section class="hero"><h1>Administration</h1><p>Espace réservé aux responsables de Bouanby Multi-services.</p></section>
-<section id="gate"><div class="auth"><div id="google"></div><p class="or"><span>ou</span></p><a class="btn dark" href="compte.html">Se connecter avec e-mail</a><button type="button" class="linkish" id="logout" hidden>Se déconnecter</button></div></section>
-<section id="panel" hidden><p class="note">Connecté : <b id="admin-name"></b> · <button type="button" class="linkish" id="logout2">Se déconnecter</button></p>
-<div class="stats"><div><b id="s-users">0</b>comptes</div><div><b id="s-paid">0</b>clients avec un cours</div><div><b id="s-access">0</b>accès ouverts</div></div>
-<h2>Comptes clients</h2><input id="search" class="search" type="search" placeholder="Chercher un nom ou un e-mail"><div id="users"></div>
-<h2>Client sans compte : créer un code</h2><div class="auth"><form id="f"><label>Formation<select id="course"></select></label><label>Numéro du client<input id="phone" inputmode="tel" required></label><label class="tick"><input type="checkbox" required> <span>J'ai vu l'argent arriver sur mon compte</span></label><button class="main">Créer le code</button></form><a class="btn wa" id="wa" target="_blank" rel="noopener" hidden>Envoyer au client sur WhatsApp</a></div></section>
-<section><p id="msg" class="msg-line" role="status"></p></section></main><footer><p><strong>Bouanby Multi-services</strong><br>Quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou</p>
+<main><section class="hero"><h1>Administration</h1><p>Connecté : <b id="admin-name"></b></p></section>
+<section id="app" hidden><div class="filters"><button type="button" id="tab-stats">Statistiques</button><button type="button" id="tab-users">Utilisateurs</button><button type="button" id="tab-courses">Formations</button><button type="button" id="tab-certs">Certificats</button><button type="button" id="tab-log">Journal</button></div>
+<div id="stats"><div class="stats"><div><b id="s-users">0</b>comptes</div><div><b id="s-requests">0</b>demandes en attente</div><div><b id="s-access">0</b>accès ouverts</div><div><b id="s-evaluations">0</b>évaluations</div><div><b id="s-certificates">0</b>certificats</div></div>
+<h2>Client sans compte : créer un code</h2><div class="auth"><form id="code"><label>Formation<select id="k-course"></select></label><label>Numéro du client<input id="k-phone" inputmode="tel" required></label><label class="tick"><input type="checkbox" required> <span>J'ai vu l'argent arriver sur mon compte</span></label><button class="main">Créer le code</button></form><a class="btn wa" id="wa" target="_blank" rel="noopener" hidden>Envoyer sur WhatsApp</a></div></div>
+<div id="users"><input id="search" class="search" type="search" placeholder="Chercher un nom ou un e-mail"><div id="userlist"></div></div>
+<div id="courses"><div id="courselist"></div></div>
+<div id="certs"><ul class="check" id="certlist"></ul></div>
+<div id="log"><ul class="check" id="loglist"></ul></div>
+<button type="button" class="btn line2" id="logout">Se déconnecter</button></section><section><p id="msg" class="msg-line" role="status"></p></section></main><footer><p><strong>Bouanby Multi-services</strong><br>Quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou</p>
 <p><a href="faq.html">Questions fréquentes (FAQ)</a> · <a href="index.html">Accueil</a></p>
 <p>+226 64 00 25 90 · +226 63 12 22 95<br>Promoteur : Augustin Babouan</p><p>© <span id="y">2026</span> Bouanby Multi-services</p></footer>
 <script>const b=document.getElementById('m'),n=document.getElementById('nav');b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));document.getElementById('y').textContent=new Date().getFullYear();</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script><script src="auth-config.js"></script><script src="auth.js"></script><script src="admin.js"></script></body></html>
+<script src="auth.js"></script><script src="admin.js"></script></body></html>

@@ -1,0 +1,40 @@
+// Base PostgreSQL (variable DATABASE_URL). Les tables sont créées au démarrage, sans rien effacer.
+const { Pool } = require('pg');
+const url = process.env.DATABASE_URL;
+const pool = url ? new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 15000 }) : null;
+if (pool) pool.on('error', e => console.error('base', e.message));
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL DEFAULT '',
+  password TEXT, google_sub TEXT UNIQUE, blocked BOOLEAN NOT NULL DEFAULT false, created TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS pending(ticket TEXT PRIMARY KEY, email TEXT NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL, password TEXT NOT NULL,
+  code TEXT NOT NULL, tries INT NOT NULL DEFAULT 0, expires TIMESTAMPTZ NOT NULL, sent TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, expires TIMESTAMPTZ NOT NULL);
+CREATE TABLE IF NOT EXISTS resets(token TEXT PRIMARY KEY, user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, expires TIMESTAMPTZ NOT NULL);
+CREATE TABLE IF NOT EXISTS courses(id TEXT PRIMARY KEY, title TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', price INT NOT NULL DEFAULT 2000 CHECK (price >= 0),
+  published BOOLEAN NOT NULL DEFAULT false, quiz JSONB NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS lessons(id SERIAL PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses ON DELETE CASCADE, module TEXT NOT NULL, title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '', video TEXT NOT NULL DEFAULT '', resource TEXT NOT NULL DEFAULT '', position INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS enrollments(user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, course_id TEXT NOT NULL REFERENCES courses ON DELETE CASCADE,
+  active BOOLEAN NOT NULL DEFAULT false, created TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(user_id, course_id));
+CREATE TABLE IF NOT EXISTS progress(user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, course_id TEXT NOT NULL REFERENCES courses ON DELETE CASCADE,
+  lesson TEXT NOT NULL, done TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(user_id, course_id, lesson));
+CREATE TABLE IF NOT EXISTS results(user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, course_id TEXT NOT NULL REFERENCES courses ON DELETE CASCADE,
+  score INT NOT NULL, passed BOOLEAN NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(user_id, course_id));
+CREATE TABLE IF NOT EXISTS certificates(number TEXT PRIMARY KEY, user_id INT NOT NULL REFERENCES users ON DELETE CASCADE, course_id TEXT NOT NULL,
+  title TEXT NOT NULL, name TEXT NOT NULL, issued TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id, course_id));
+CREATE TABLE IF NOT EXISTS journal(id SERIAL PRIMARY KEY, user_id INT REFERENCES users ON DELETE SET NULL, admin BOOLEAN NOT NULL DEFAULT false,
+  action TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now());
+`;
+
+const q = async (text, values) => (await pool.query(text, values)).rows;
+let ready = null;
+function init(courses) {
+  if (!pool) return Promise.resolve(false);
+  return ready ||= (async () => {
+    await pool.query(SCHEMA);
+    for (const [id, title] of Object.entries(courses)) await q('INSERT INTO courses(id,title,published) VALUES($1,$2,true) ON CONFLICT DO NOTHING', [id, title]);
+    return true;
+  })().catch(e => { ready = null; throw e; });
+}
+module.exports = { q, init, configured: () => Boolean(pool) };

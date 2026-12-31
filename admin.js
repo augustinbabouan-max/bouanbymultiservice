@@ -1,71 +1,105 @@
-let users = [], courses = [];
-const opened = new Set(); // fiches dépliées, gardées après un changement
-const el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
+const tabs = ['stats', 'users', 'courses', 'certs', 'log'];
+let data;
+const opened = new Set();
+const date = d => new Date(d).toLocaleDateString('fr-FR');
+const leave = () => { session.clear(); location.href = 'compte.html'; };
+const act = (path, body, done) => async () => {
+  try { say('Patientez…', true); const r = await api(path, body()); await refresh(); say(done, true); return r; }
+  catch (e) { if (e.status === 401) leave(); else say(e.message); }
+};
+function fold(key, summary, ...kids) {
+  const d = el('details', { open: opened.has(key) }, el('summary', { textContent: summary }), ...kids);
+  d.ontoggle = () => { d.open ? opened.add(key) : opened.delete(key); };
+  return d;
+}
+const field = (label, input) => el('label', { textContent: label }, input);
+const input = (value = '', type = 'text', props = {}) => el('input', { type, value, ...props });
+const area = (value = '', rows = 4) => el('textarea', { value, rows });
+function form(label, work, ...kids) {
+  const f = el('form', {}, ...kids, el('button', { className: 'main', textContent: label }));
+  onSubmit(f, work);
+  return f;
+}
+const save = async (path, body) => { await api(path, body); await refresh(); say('Enregistré.', true); };
 
-function render() {
+function users() {
   const q = $('search').value.trim().toLowerCase();
-  const list = users.filter(u => (u.email + ' ' + u.name).toLowerCase().includes(q));
-  $('s-users').textContent = users.length;
-  $('s-paid').textContent = users.filter(u => u.courses.length).length;
-  $('s-access').textContent = users.reduce((n, u) => n + u.courses.length, 0);
-  $('users').textContent = '';
-  if (!list.length) $('users').append(el('p', 'Aucun compte trouvé.'));
-  for (const u of list.slice(0, 50)) {
-    const card = el('details');
-    card.open = opened.has(u.id);
-    card.ontoggle = () => { card.open ? opened.add(u.id) : opened.delete(u.id); };
-    card.append(el('summary', (u.name || u.email) + (u.courses.length ? ` · ${u.courses.length} cours` : '')));
-    card.append(el('p', u.email + (u.confirmed ? ' · e-mail vérifié' : ' · e-mail NON vérifié') + ' · inscrit le ' + new Date(u.created).toLocaleDateString('fr-FR')));
-    for (const c of courses) {
-      const has = u.courses.includes(c.id);
-      const b = el('button', (has ? '✓ Ouvert : ' : 'Ouvrir : ') + c.title, 'toggle' + (has ? ' on' : ''));
-      b.type = 'button';
-      b.onclick = async () => {
-        const question = has ? `Retirer « ${c.title} » à ${u.email} ?` : `Avez-vous vu l’argent arriver sur votre compte ? Ouvrir « ${c.title} » à ${u.email} ?`;
-        if (!confirm(question)) return;
-        b.disabled = true;
-        try {
-          const j = await api('/admin/acces', { id: u.id, course: c.id, open: !has });
-          Object.assign(u, j.user); render(); say(has ? 'Accès retiré.' : 'Accès ouvert.', true);
-        } catch (e) { say(fr(e)); b.disabled = false; }
-      };
-      card.append(b);
-    }
-    $('users').append(card);
-  }
+  const list = data.users.filter(u => (u.email + ' ' + u.name).toLowerCase().includes(q)).slice(0, 60);
+  $('userlist').replaceChildren(...(list.length ? list.map(u => {
+    const wants = Object.values(u.courses).filter(v => !v).length;
+    const rows = data.courses.map(c => {
+      const state = u.courses[c.id];
+      const label = state === true ? '✓ Ouvert : ' : state === false ? '⏳ Demandé, ouvrir : ' : 'Ouvrir : ';
+      return button(label + c.title, () => {
+        if (!confirm(state === true ? `Retirer « ${c.title} » à ${u.email} ?` : `Paiement vérifié ? Ouvrir « ${c.title} » à ${u.email} ?`)) return;
+        act('/admin/acces', () => ({ id: u.id, course: c.id, open: state !== true }), 'Accès mis à jour.')();
+      }, 'toggle' + (state === true ? ' on' : ''));
+    });
+    return fold('u' + u.id, `${u.name || u.email}${wants ? ` · ⏳ ${wants} demande(s)` : ''}${u.blocked ? ' · suspendu' : ''}`,
+      el('p', { textContent: `${u.email} · inscrit le ${date(u.created)}` }), ...rows,
+      button(u.blocked ? 'Réactiver ce compte' : 'Suspendre ce compte', () => { if (confirm(u.email + ' ?')) act('/admin/bloquer', () => ({ id: u.id, blocked: !u.blocked }), 'Compte mis à jour.')(); }, 'linkish'));
+  }) : [el('p', { textContent: 'Aucun compte trouvé.' })]));
 }
 
-async function start() {
-  const { data: { session } } = await sb.auth.getSession();
-  $('gate').hidden = false; $('panel').hidden = true;
-  if (!session) { say('Connectez-vous avec un compte administrateur.', true); return; }
+// Évaluation écrite simplement : la question, puis une réponse par ligne ; « * » devant la bonne.
+const quizText = quiz => quiz.map(x => [x.question, ...x.options.map((o, i) => (i === x.answer ? '* ' : '- ') + o)].join('\n')).join('\n\n');
+const quizParse = text => text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
+  const [question, ...lines] = b.split('\n').map(l => l.trim());
+  return { question, options: lines.map(l => l.replace(/^[*-]\s*/, '')), answer: lines.findIndex(l => l.startsWith('*')) };
+});
+function courseForm(c) {
+  const t = input(c?.title, 'text', { required: true, maxLength: 120 }), s = area(c?.summary, 2), p = input(c?.price ?? 2000, 'number', { min: 0, step: 1, required: true });
+  const pub = input('', 'checkbox', { checked: c?.published || false }), quiz = area(c ? quizText(c.quiz) : '', 6);
+  quiz.placeholder = 'Que veut dire HTML ?\n* Un langage de structure\n- Un navigateur';
+  return form(c ? 'Enregistrer la formation' : 'Créer la formation', () => save('/admin/formation', { id: c?.id, title: t.value, summary: s.value, price: Number(p.value), published: pub.checked, quiz: quizParse(quiz.value) }),
+    field('Titre', t), field('Présentation', s), field('Prix en F CFA (0 = gratuit)', p), el('label', { className: 'tick' }, pub, el('span', { textContent: 'Visible par les apprenants' })),
+    field('Évaluation (« * » devant la bonne réponse, ligne vide entre les questions)', quiz));
+}
+function lessonForm(course, l) {
+  const m = input(l?.module, 'text', { required: true, placeholder: 'Module 1 : les bases' }), t = input(l?.title, 'text', { required: true });
+  const b = area(l?.body, 6), v = input(l?.video, 'url', { placeholder: 'https://youtu.be/…' }), r = input(l?.resource, 'url', { placeholder: 'https://…' });
+  const n = input(l?.position ?? data.lessons.filter(x => x.course_id === course.id).length + 1, 'number');
+  return form(l ? 'Enregistrer la leçon' : 'Ajouter la leçon', () => save('/admin/lecon', { id: l?.id, course: course.id, module: m.value, title: t.value, body: b.value, video: v.value, resource: r.value, position: Number(n.value) }),
+    field('Module', m), field('Titre de la leçon', t), field('Texte', b), field('Lien de la vidéo (YouTube…)', v), field('Lien d’une ressource', r), field('Ordre', n));
+}
+function courses() {
+  $('courselist').replaceChildren(fold('new', '➕ Nouvelle formation', el('div', { className: 'auth' }, courseForm())),
+    ...data.courses.map(c => {
+      const lessons = data.lessons.filter(l => l.course_id === c.id);
+      return fold('c' + c.id, `${c.title}${c.published ? '' : ' · masquée'} · ${lessons.length} leçon(s)`,
+        fold('e' + c.id, 'Informations et évaluation', courseForm(c)),
+        ...lessons.map(l => fold('l' + l.id, `${l.module} › ${l.title}`, lessonForm(c, l),
+          button('Supprimer cette leçon', () => { if (confirm('Supprimer « ' + l.title + ' » ?')) act('/admin/supprimer-lecon', () => ({ id: l.id }), 'Leçon supprimée.')(); }, 'linkish'))),
+        fold('a' + c.id, '➕ Ajouter une leçon', lessonForm(c)));
+    }));
+}
+async function refresh() {
+  data = await api('/admin/donnees');
+  for (const [k, v] of Object.entries(data.stats)) $('s-' + k).textContent = v;
+  users(); courses();
+  $('certlist').replaceChildren(...data.certificates.map(c => el('li', { textContent: `${c.number} · ${c.name} · ${c.title} · ${date(c.issued)}` })));
+  $('loglist').replaceChildren(...data.journal.map(j => el('li', { textContent: `${date(j.at)} · ${j.email || '?'} · ${j.action}` })));
+  const old = $('k-course').value;
+  $('k-course').replaceChildren(...data.courses.map(c => el('option', { value: c.id, textContent: c.title })));
+  if (old) $('k-course').value = old;
+}
+tabs.forEach(t => { $('tab-' + t).onclick = () => sections(tabs, t); });
+$('search').oninput = users;
+$('logout').onclick = async () => { try { await api('/auth/logout'); } catch {} leave(); };
+onSubmit($('code'), async () => {
+  $('wa').hidden = true;
+  const j = await api('/admin/code', { course: $('k-course').value, phone: $('k-phone').value });
+  say('Code : ' + j.code, true);
+  const t = `Bonjour, merci pour votre achat. Formation : ${j.title}. Ouvrez ${new URL('acces.html', location.href).href} puis entrez votre numéro ${j.phone} et le code ${j.code}. Ne partagez pas ce code.`;
+  $('wa').href = 'https://wa.me/226' + j.phone + '?text=' + encodeURIComponent(t); $('wa').hidden = false;
+});
+(async () => {
+  if (!session.get()) return leave();
   say('Vérification… La première fois, cela peut prendre une minute.', true);
   try {
-    const me = await api('/moi');
-    if (!me.admin) { say('Ce compte (' + me.email + ') n’est pas administrateur.'); $('logout').hidden = false; return; }
+    const me = (await api('/moi')).user;
+    if (!me.admin) { location.href = 'espace.html'; return; }
     $('admin-name').textContent = me.email;
-    $('gate').hidden = true; $('panel').hidden = false;
-    const j = await api('/admin/comptes');
-    users = j.users; courses = j.courses;
-    $('course').textContent = '';
-    for (const c of courses) { const o = el('option', c.title); o.value = c.id; $('course').append(o); }
-    say(''); render();
-  } catch (e) { say(fr(e)); }
-}
-
-if (!sb) say('Les comptes ne sont pas encore configurés (fichier auth-config.js).');
-else {
-  $('search').oninput = render;
-  $('logout').onclick = $('logout2').onclick = async () => { await sb.auth.signOut(); users = []; location.reload(); };
-  $('f').onsubmit = async e => {
-    e.preventDefault(); $('wa').hidden = true; say('Patientez…', true);
-    try {
-      const j = await api('/code', { course: $('course').value, phone: $('phone').value });
-      say('Code : ' + j.code, true);
-      const t = 'Bonjour, merci pour votre achat. Formation : ' + j.title + '. Ouvrez ' + new URL('acces.html', location.href).href + ' puis entrez votre numéro ' + j.phone + ' et le code ' + j.code + '. Ne partagez pas ce code.';
-      $('wa').href = 'https://wa.me/226' + j.phone + '?text=' + encodeURIComponent(t); $('wa').hidden = false;
-    } catch (x) { say(fr(x)); }
-  };
-  googleButton($('google'), start);
-  start();
-}
+    await refresh(); $('app').hidden = false; sections(tabs, 'stats');
+  } catch (e) { if (e.status === 401) leave(); else say(e.message); }
+})();
