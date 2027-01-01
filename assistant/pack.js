@@ -8,7 +8,9 @@ const PACKS = {
   'applications': {"title": "Développer des applications web, mobile et desktop", "summary": "Un projet fil rouge : la mini-boutique, du site à l’application.", "price": 15000},
 };
 const cache = {};
-const has = id => Object.hasOwn(PACKS, id) && Boolean(process.env.COURSES_KEY);
+// Les 7 formations « Créer avec l'IA » ont elles aussi leurs leçons complètes et leur PDF chiffrés.
+const AI = Object.keys(acces.COURSES);
+const has = id => (Object.hasOwn(PACKS, id) || AI.includes(id)) && Boolean(process.env.COURSES_KEY);
 const content = id => cache[id] ||= JSON.parse(acces.decrypt('contenu/' + id + '.enc'));
 const pdf = id => acces.decrypt('contenu/' + id + '.pdf.enc', null);
-module.exports = { PACKS, has, content, pdf };
+module.exports = { PACKS, AI, has, content, pdf };

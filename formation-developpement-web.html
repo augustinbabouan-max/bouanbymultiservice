@@ -4,14 +4,118 @@
 <link rel="icon" href="IMG-20260506-WA0036.jpg"><link rel="stylesheet" href="style.css"></head><body class="screen">
 <header><a class="brand" href="formations.html" aria-label="Retour">← <span>Formations</span></a>
 <button id="m" aria-expanded="false" aria-controls="nav">☰ Menu</button><nav id="nav"><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="creer-boutique.html">Créer ma boutique</a><a href="reparation.html">Réparation et maintenance</a><a href="web-mobile.html">Sites web et applications</a><a href="formations.html">Formations</a><a href="demarches.html">Démarches étudiantes</a><a href="creations.html">Créations et services numériques</a><a href="assistant.html">Assistant IA</a><a href="faq.html">Questions fréquentes</a><a href="compte.html">Mon compte</a></nav></header>
-<main><section class="hero"><h1>Développement web</h1><p>Créer un site vitrine de boutique, de la première balise à la mise en ligne.</p><div class="actions"><a class="btn gold" href="espace.html">M'inscrire à cette formation</a><a class="btn line" href="guides/developpement-web.pdf" target="_blank">Guide gratuit (PDF)</a></div></section>
+<main><section class="hero"><h1>Développement web</h1><p>Créer un site vitrine de boutique, de la première balise à la mise en ligne.</p><div class="actions"><a class="btn gold" href="espace.html">M'inscrire à cette formation</a><a class="btn line" href="#lecon">Lire la leçon gratuite ici</a></div><a class="guide-cta" href="guides/developpement-web.pdf" target="_blank"><span class="finger" aria-hidden="true">👉</span><span class="guide-btn">Télécharger le guide gratuit<small>Document PDF, à garder et relire</small></span></a></section>
 <section><img class="banner photo" src="images/developpement-web.webp" alt="Développeur écrivant le code d’un site web" loading="lazy" width="313" height="307"><p class="note">Image d'illustration.</p><h2>Ce que vous suivez sur la plateforme</h2><ul class="check"><li>12 modules expliqués pas à pas, avec objectifs et points à retenir</li><li>Des exercices avec leur corrigé</li><li>Une boîte à outils : erreurs fréquentes, glossaire et plan d'action de 30 jours</li><li>Une évaluation finale et une attestation privée de formation (ce n'est pas un diplôme d'État)</li><li>Le pack complet en PDF à télécharger</li></ul></section>
 <section><h2>Le programme</h2><ol class="steps"><li>Comment fonctionne un site web</li><li>HTML</li><li>CSS</li><li>Design responsive</li><li>JavaScript : les bases</li><li>JavaScript dans la page</li><li>Git et GitHub</li><li>Node.js</li><li>La base de données</li><li>La sécurité de base</li><li>Mettre son site en ligne</li><li>Projet fil rouge : la vitrine</li></ol></section>
-<section><h2>Comment accéder</h2><ol class="steps"><li>Connectez-vous à votre compte, puis ouvrez l'onglet « Formations » et choisissez « Je veux suivre ».</li><li>Confirmez votre demande sur WhatsApp. N'envoyez rien avant que nous vous ayons confirmé le montant et le moyen de paiement.</li><li>Après vérification du paiement, l'accès s'ouvre sur votre compte.</li></ol><p><strong>Prix de lancement : 10 000 F CFA.</strong></p><p class="note">Vous achetez un contenu de formation, pas une promesse : aucun revenu ni résultat n'est garanti.</p></section>
+<section id="lecon" class="lesson-wrap"><h2>Votre leçon gratuite : le module 1 en entier</h2><p>Lisez-le et essayez dès maintenant : rien à télécharger pour commencer.</p><article class="lesson"><h2>Comment fonctionne un site web</h2><p class="see">Du clic à la page</p><div class="box obj"><b>Vos objectifs</b><ul><li>Comprendre client, serveur, domaine et hébergement</li><li>Découvrir les trois langages du web</li><li>Créer et afficher sa première page</li><li>Utiliser les outils du navigateur</li></ul></div><h3>Un site, c'est quoi ?</h3><p>Un site web est un ensemble de fichiers et de programmes que votre navigateur demande à un autre ordinateur, le <strong>serveur</strong>. La boutique « Chez Moussa » peut ainsi montrer ses articles jour et nuit, même quand la porte est fermée.</p><div class="scroll"><table><tr><th>Mot</th><th>Explication</th><th>Image</th></tr><tr><td>Navigateur</td><td>Affiche les pages</td><td>La vitre par laquelle on regarde</td></tr><tr><td>Serveur</td><td>Envoie les fichiers</td><td>La boutique</td></tr><tr><td>Domaine</td><td>Le nom du site</td><td>L'enseigne</td></tr><tr><td>Hébergement</td><td>La place sur le serveur</td><td>Le local loué</td></tr><tr><td>URL</td><td>L'adresse complète</td><td>L'adresse avec le numéro de porte</td></tr></table></div><h3>Le trajet en cinq étapes</h3><ul><li>Vous tapez l'adresse.</li><li>Le DNS trouve le serveur correspondant.</li><li>Le navigateur demande la page.</li><li>Le serveur envoie le HTML, puis le CSS, le JavaScript et les images.</li><li>Le navigateur assemble et dessine la page.</li></ul><h3>Les trois langages</h3><div class="scroll"><table><tr><th>Langage</th><th>Rôle</th><th>Image de la maison</th></tr><tr><td>HTML</td><td>La structure et le sens</td><td>Les murs et les pièces</td></tr><tr><td>CSS</td><td>L'apparence</td><td>La peinture et la décoration</td></tr><tr><td>JavaScript</td><td>Les actions</td><td>L'électricité</td></tr></table></div><h3>Étape 1 : le HTML seul</h3><p>Créez un dossier <code>chez-moussa</code>, puis le fichier <code>brut.html</code>. Ouvrez-le par un double-clic.</p><p class="codelabel">Fichier brut.html</p><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Chez Moussa — Bouanby Multiservices&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Chez Moussa&lt;/h1&gt;
+  &lt;p&gt;Téléphones et accessoires&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Chargeur : 3 000 FCFA&lt;/li&gt;
+    &lt;li&gt;Écouteurs : 2 500 FCFA&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><details><summary>▶ Voir le résultat</summary><iframe class="demo" sandbox="allow-scripts" loading="lazy" title="Résultat de brut.html" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Chez Moussa — Bouanby Multiservices&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Chez Moussa&lt;/h1&gt;
+  &lt;p&gt;Téléphones et accessoires&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Chargeur : 3 000 FCFA&lt;/li&gt;
+    &lt;li&gt;Écouteurs : 2 500 FCFA&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></details><p class="see">Ce que vous devez voir à l’écran : une page simple, sans décoration</p><p>La page est lisible mais terne. C'est le point de départ de tous les sites.</p><h3>Étape 2 : ajouter du style</h3><p class="codelabel">Fichier habille.html</p><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Chez Moussa — Bouanby Multiservices&lt;/title&gt;
+  &lt;style&gt;
+    body{margin:0;font-family:Georgia,serif;background:#eef3f8;color:#0F2A43}
+    header{background:#0F2A43;color:white;padding:36px;
+      border-bottom:8px solid #F28C28}
+    ul{list-style:none;padding:24px}
+    li{background:white;margin:12px 0;padding:20px;border-radius:14px;
+      border-left:6px solid #1B998B;box-shadow:0 6px 16px #0002}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;Chez Moussa&lt;/h1&gt;&lt;p&gt;Téléphones et accessoires&lt;/p&gt;&lt;/header&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Chargeur : &lt;strong&gt;3 000 FCFA&lt;/strong&gt;&lt;/li&gt;
+    &lt;li&gt;Écouteurs : &lt;strong&gt;2 500 FCFA&lt;/strong&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><details><summary>▶ Voir le résultat</summary><iframe class="demo" sandbox="allow-scripts" loading="lazy" title="Résultat de habille.html" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Chez Moussa — Bouanby Multiservices&lt;/title&gt;
+  &lt;style&gt;
+    body{margin:0;font-family:Georgia,serif;background:#eef3f8;color:#0F2A43}
+    header{background:#0F2A43;color:white;padding:36px;
+      border-bottom:8px solid #F28C28}
+    ul{list-style:none;padding:24px}
+    li{background:white;margin:12px 0;padding:20px;border-radius:14px;
+      border-left:6px solid #1B998B;box-shadow:0 6px 16px #0002}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;Chez Moussa&lt;/h1&gt;&lt;p&gt;Téléphones et accessoires&lt;/p&gt;&lt;/header&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Chargeur : &lt;strong&gt;3 000 FCFA&lt;/strong&gt;&lt;/li&gt;
+    &lt;li&gt;Écouteurs : &lt;strong&gt;2 500 FCFA&lt;/strong&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></details><p class="see">Ce que vous devez voir à l’écran : le même contenu, présenté avec la palette de la marque</p><h3>Étape 3 : ajouter une action</h3><p class="codelabel">Fichier action.html</p><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Action — Bouanby Multiservices&lt;/title&gt;
+&lt;style&gt;body{font-family:Georgia,serif;background:#eef3f8;color:#0F2A43;padding:30px}
+button{background:#F28C28;color:white;border:0;border-radius:30px;padding:14px 28px;font-size:17px}
+p{background:white;padding:18px;border-radius:12px}&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Chargeur : 3 000 FCFA&lt;/h1&gt;
+  &lt;button id=&quot;b&quot;&gt;Je suis intéressé&lt;/button&gt;
+  &lt;p id=&quot;m&quot;&gt;En attente…&lt;/p&gt;
+  &lt;script&gt;
+    const b = document.querySelector(&quot;#b&quot;);
+    b.addEventListener(&quot;click&quot;, () =&gt; {
+      document.querySelector(&quot;#m&quot;).textContent =
+        &quot;Merci ! Passez à la boutique.&quot;;
+    });
+    b.click(); // clic de démonstration pour la capture
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><details><summary>▶ Voir le résultat</summary><iframe class="demo" sandbox="allow-scripts" loading="lazy" title="Résultat de action.html" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Action — Bouanby Multiservices&lt;/title&gt;
+&lt;style&gt;body{font-family:Georgia,serif;background:#eef3f8;color:#0F2A43;padding:30px}
+button{background:#F28C28;color:white;border:0;border-radius:30px;padding:14px 28px;font-size:17px}
+p{background:white;padding:18px;border-radius:12px}&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Chargeur : 3 000 FCFA&lt;/h1&gt;
+  &lt;button id=&quot;b&quot;&gt;Je suis intéressé&lt;/button&gt;
+  &lt;p id=&quot;m&quot;&gt;En attente…&lt;/p&gt;
+  &lt;script&gt;
+    const b = document.querySelector(&quot;#b&quot;);
+    b.addEventListener(&quot;click&quot;, () =&gt; {
+      document.querySelector(&quot;#m&quot;).textContent =
+        &quot;Merci ! Passez à la boutique.&quot;;
+    });
+    b.click(); // clic de démonstration pour la capture
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></details><p class="see">Ce que vous devez voir à l’écran : le message de remerciement apparu après le clic</p><h3>Les outils du navigateur</h3><p>Appuyez sur F12. L'onglet <strong>Éléments</strong> montre le HTML et le CSS ; la <strong>Console</strong> affiche les erreurs ; <strong>Réseau</strong> liste les fichiers reçus ; l'icône de téléphone simule un petit écran.</p><p>Vous pouvez modifier un prix dans l'onglet Éléments : seul <strong>votre</strong> affichage change. Le fichier sur le serveur reste intact.</p><h3>Statique ou dynamique ?</h3><p>Un site <strong>statique</strong> envoie les mêmes fichiers à tous : parfait pour une vitrine. Un site <strong>dynamique</strong> fabrique la réponse selon la demande, avec un programme et souvent une base de données : commandes, comptes, stock.</p><div class="scroll"><table><tr><th>Besoin de Moussa</th><th>Type suffisant</th></tr><tr><td>Montrer adresse, horaires, articles</td><td>Statique</td></tr><tr><td>Mettre à jour le stock depuis un écran</td><td>Dynamique</td></tr><tr><td>Recevoir et suivre des commandes</td><td>Dynamique</td></tr></table></div><h3>Préparer son projet avant de coder</h3><p>Sur une feuille, dessinez la page : en-tête, articles, informations, pied de page. Écrivez les vrais textes. Une heure de préparation évite des jours de retouches.</p><div class="box ex"><b>Exercice</b><p>1. Dans habille.html, ajoutez « Coque : 1 500 FCFA ».</p><p>2. Changez la couleur de la bordure des cartes.</p><p>3. Dessinez sur papier la vitrine d'un commerce que vous connaissez.</p></div><details><summary>Voir le corrigé</summary><p>1. Ajoutez une ligne <code>&lt;li&gt;</code> avant <code>&lt;/ul&gt;</code>.</p><p>2. Modifiez la couleur dans <code>border-left</code>.</p><p>3. Vérifiez que le visiteur trouve en quelques secondes : quoi, combien, où.</p></details><h3>Mini-quiz du module</h3><ul><li>Quel langage gère l'apparence ? <strong>CSS.</strong></li><li>Qui dessine la page ? <strong>Le navigateur.</strong></li><li>Une vitrine simple a-t-elle besoin d'une base de données ? <strong>Non.</strong></li></ul><div class="box keep"><b>À retenir</b><ul><li>HTML structure, CSS habille, JavaScript agit</li><li>Le serveur envoie, le navigateur dessine</li><li>Préparer sur papier avant de coder</li></ul></div></article><a class="guide-cta" href="guides/developpement-web.pdf" target="_blank"><span class="finger" aria-hidden="true">👉</span><span class="guide-btn">Télécharger le guide gratuit<small>Document PDF, à garder et relire</small></span></a></section><section><h2>Outils gratuits utiles</h2><p class="note">Sélection faite le 1er janvier 2027. Les offres changent : lisez les conditions de chaque service.</p><div class="tools"><a href="https://code.visualstudio.com" target="_blank" rel="noopener"><b>Visual Studio Code</b><span>Éditeur de code gratuit pour ordinateur.</span><em>Ouvrir le site ↗</em></a><a href="https://developer.mozilla.org/fr/" target="_blank" rel="noopener"><b>MDN Web Docs</b><span>La documentation de référence du web, en grande partie en français.</span><em>Ouvrir le site ↗</em></a><a href="https://github.com" target="_blank" rel="noopener"><b>GitHub</b><span>Garder l’historique de votre code et partager vos projets.</span><em>Ouvrir le site ↗</em></a><a href="https://validator.w3.org" target="_blank" rel="noopener"><b>Validateur W3C</b><span>Repérer les erreurs dans vos pages HTML.</span><em>Ouvrir le site ↗</em></a><a href="https://pagespeed.web.dev" target="_blank" rel="noopener"><b>PageSpeed Insights</b><span>Mesurer la vitesse de votre page sur mobile.</span><em>Ouvrir le site ↗</em></a></div></section><section><h2>Comment accéder</h2><ol class="steps"><li>Connectez-vous à votre compte, puis ouvrez l'onglet « Formations » et choisissez « Je veux suivre ».</li><li>Confirmez votre demande sur WhatsApp. N'envoyez rien avant que nous vous ayons confirmé le montant et le moyen de paiement.</li><li>Après vérification du paiement, l'accès s'ouvre sur votre compte.</li></ol><p><strong>Prix de lancement : 10 000 F CFA.</strong></p><p class="note">Vous achetez un contenu de formation, pas une promesse : aucun revenu ni résultat n'est garanti.</p></section>
 <section class="band"><h2>Parlons de votre besoin</h2><p>Écrivez ou appelez, nous vous disons clairement ce qui est possible, le prix et le délai.</p>
 <div class="actions"><a class="btn wa" href="https://wa.me/22663122295?text=Bonjour%20Bouanby%2C%20je%20souhaite%20avoir%20des%20renseignements." target="_blank" rel="noopener">WhatsApp 63 12 22 95</a><a class="btn line" href="tel:+22664002590">Appeler le 64 00 25 90</a></div></section></main>
 <footer><p><strong>Bouanby Multi-services</strong><br>Quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou</p>
 <p><a href="faq.html">Questions fréquentes (FAQ)</a> · <a href="index.html">Accueil</a></p>
 <p>+226 64 00 25 90 · +226 63 12 22 95<br>Promoteur : Augustin Babouan</p><p>© <span id="y">2026</span> Bouanby Multi-services</p></footer>
 <script>const b=document.getElementById('m'),n=document.getElementById('nav');b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));document.getElementById('y').textContent=new Date().getFullYear();</script>
-<script src="assistant.js"></script></body></html>
+<script src="assistant.js"></script><script src="copier.js"></script></body></html>

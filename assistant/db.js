@@ -47,6 +47,8 @@ function init(courses) {
     const pack = require('./pack');
     for (const [id, c] of Object.entries(pack.PACKS)) if (pack.has(id)) await q('INSERT INTO courses(id,title,summary,price,published,quiz) VALUES($1,$2,$3,$4,true,$5) ON CONFLICT DO NOTHING',
       [id, c.title, c.summary, c.price, JSON.stringify(pack.content(id).quiz)]);
+    // Évaluation des formations IA : ajoutée seulement si l'administrateur n'en a pas déjà écrit une.
+    for (const id of pack.AI) if (pack.has(id)) await q("UPDATE courses SET quiz=$2 WHERE id=$1 AND quiz='[]'::jsonb", [id, JSON.stringify(pack.content(id).quiz)]);
     return true;
   })().catch(e => { ready = null; throw e; });
 }
