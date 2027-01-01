@@ -1,3 +1,4 @@
+const posters = ['chansons', 'videos', 'graphisme', 'reseaux', 'voix', 'site-web', 'automatisation'];
 const photos = ['hacking-ethique', 'developpement-web', 'ia-ollama', 'mobile-money', 'applications'];
 const tabs = ['home', 'catalog', 'certs', 'settings'];
 let me, data, course;
@@ -7,7 +8,7 @@ const run = work => async () => { try { await work(); } catch (e) { if (e.status
 const percent = c => c.lessons ? Math.min(100, Math.round(100 * c.done / c.lessons)) : 0;
 
 function card(c) {
-  const kids = [photos.includes(c.id) && el('img', { className: 'thumb', src: `images/${c.id}.webp`, alt: '', loading: 'lazy' }), el('h3', { textContent: c.title }), c.summary && el('p', { textContent: c.summary })];
+  const kids = [photos.includes(c.id) && el('img', { className: 'thumb', src: `images/${c.id}.webp`, alt: '', loading: 'lazy' }), posters.includes(c.id) && el('img', { className: 'thumb poster', src: `images/affiches/${c.id}.webp`, alt: '', loading: 'lazy' }), el('h3', { textContent: c.title }), c.summary && el('p', { textContent: c.summary })];
   if (c.active) kids.push(el('progress', { max: 100, value: percent(c) }), el('p', { className: 'note', textContent: `${percent(c)} % terminé` }), button(c.done ? 'Continuer' : 'Commencer', run(() => openCourse(c.id)), 'btn dark'));
   else if (c.active === false) kids.push(el('p', { className: 'badge2', textContent: 'Demande envoyée, en attente de validation' }),
     el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Confirmer sur WhatsApp', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite suivre « ${c.title} ». Mon compte : ${me.email}`) }));

@@ -121,3 +121,6 @@ table.stack{width:100%}
 table.fill{width:100%}.lesson table.fill{min-width:0}table.fill td:first-child{width:40%;font-weight:600;background:#f1f5fb}
 @media(max-width:600px){.lesson table{min-width:0;width:100%;font-size:.85rem}.lesson td,.lesson th{padding:6px 5px;overflow-wrap:anywhere}.lesson table.stack{font-size:1rem}.lesson{padding:14px 12px}}
 .freeline{display:block;font-weight:700;margin:4px 0;color:#0f6b60}.freeline .finger{display:inline-block;font-size:1.4rem;vertical-align:middle}
+/* Affiches des formations IA : toujours entières, le texte de l'affiche reste lisible */
+.affiche{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border-radius:18px;box-shadow:0 14px 40px #0a192f40}
+.thumb.poster{aspect-ratio:auto;height:auto;object-fit:contain;max-width:300px;margin-inline:auto}
