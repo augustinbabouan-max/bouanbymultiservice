@@ -124,3 +124,8 @@ table.fill{width:100%}.lesson table.fill{min-width:0}table.fill td:first-child{w
 /* Affiches des formations IA : toujours entières, le texte de l'affiche reste lisible */
 .affiche{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border-radius:18px;box-shadow:0 14px 40px #0a192f40}
 .thumb.poster{aspect-ratio:auto;height:auto;object-fit:contain;max-width:300px;margin-inline:auto}
+/* Création de boutique avec Nafa */
+.auth label.line{display:flex;gap:10px;align-items:center;border:0;border-radius:0;color:inherit;font-weight:400}label.line input{width:22px;height:22px;flex:none}
+.auth textarea{display:block;width:100%;padding:12px;margin-top:4px;border:1px solid #c5cedb;border-radius:10px;font:16px system-ui}
+.step{margin:22px 0 10px;color:#0a192f;border-bottom:3px solid #ffcc00;padding-bottom:4px}.nafa{background:#fff8e1;border:2px solid #ffcc00;border-radius:14px;padding:14px;margin:12px 0}.nafa p{margin-bottom:10px}.nafa button{display:block;width:100%;border:0;font:700 16px system-ui;background:#ffcc00;color:#0a192f;padding:14px;cursor:pointer}
+.auth details{margin:10px 0}.auth summary{font-weight:700;cursor:pointer;margin-bottom:10px}

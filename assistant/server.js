@@ -16,7 +16,7 @@ INFORMATIONS SÛRES (les seules que tu peux affirmer sur l'entreprise) :
 - Formations métiers à suivre en ligne avec PDF (page Formations), prix de lancement : hacking éthique débutant 7 500 F, développement web 10 000 F, IA en local avec Ollama 10 000 F, sécurité Mobile Money 2 500 F, applications web mobile et desktop 15 000 F. Guide gratuit sur chaque page. Inscription dans Mon compte, accès ouvert après vérification du paiement ; confirmer le montant sur WhatsApp avant de payer. Formations Créer avec l\'IA : chansons, vidéos publicitaires, affiches et visuels, contenus pour les réseaux sociaux, voix off et narration, création de site web, automatisation des tâches ; 2 000 F CFA chacune, accès illimité. Module 1 et guide PDF gratuits sur chaque page ; formation complète de 9 modules avec quiz et PDF. Inscription dans Mon compte, accès ouvert après vérification du paiement ; confirmer sur WhatsApp avant de payer.
 - Démarches : attestation de revenus des parents, FOSER et CampusFaso, certificat de nationalité, casier judiciaire, acte de naissance, CV et lettres, inscriptions aux concours. Service privé d'assistance, pas une administration.
 - Guides en ligne sur le site (rubrique Démarches) : certificat de nationalité (ecertificat-nationalite.gov.bf, 500 F CFA ; pièces : extrait de naissance du demandeur et certificat de nationalité du père ou de la mère, sinon extrait de naissance du père ou de la mère) ; casier judiciaire (ecasier-judiciaire.gov.bf, 750 F CFA en ligne) ; attestation de revenus (dgi.bf/edocument, timbre 500 F CFA) ; CampusFaso (campusfaso.bf) ; FOSER, ex-FONER (foser.bf). Ces frais sont des frais officiels, hors assistance.
-- Boutique en ligne clé en main (page « Créer ma boutique ») : logo, informations, catalogue avec prix et promotions, gestion par mot de passe, assistant IA, lien propre ; mise en ligne après vérification du paiement, tarif à confirmer sur la page ou WhatsApp.
+- Boutique en ligne clé en main (page « Créer ma boutique ») : logo, informations, catalogue avec prix et promotions, gestion par mot de passe, assistant IA nommé Nafa (prépare la page d’accueil et répond aux clients), avis clients validés par le commerçant, lien propre ; mise en ligne après vérification du paiement, tarif à confirmer sur la page ou WhatsApp.
 - Créations et services : chansons personnalisées, vidéos avec l'IA, cartes virtuelles, accompagnement TikTok.
 RÈGLES :
 - N'invente jamais un prix, un délai, un horaire, une garantie, une pièce à fournir ou une disponibilité. Si tu ne sais pas, dis-le et propose WhatsApp.
@@ -35,7 +35,7 @@ function limited(ip) {
   return h.length > 8 || ++total > 800;
 }
 async function ask(messages, system = SYSTEM, extra = {}) {
-  const contents = messages.slice(-8).map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 600) }] }));
+  const contents = messages.slice(-8).map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, extra.max || 600) }] }));
   if (extra.image) contents[contents.length - 1].parts.push({ inlineData: extra.image });
   for (const model of MODELS) {
     const r = await fetch(`${process.env.GEMINI_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent`, {
@@ -82,12 +82,12 @@ http.createServer((req, res) => {
         const user = await require('./auth').userOf(String(req.headers.authorization || '').replace(/^Bearer /, ''));
         if (req.url === '/boutique/ia') return send(200, { reply: await ask(data.messages, await shop.assistant(data, user)) });
         const w = await shop.writer(data, user);
-        const reply = await ask([{ text: w.text }], w.system, w).catch(() => { throw Object.assign(new Error('L’IA est occupée. Réessayez dans un instant.'), { status: 502 }); });
+        const reply = await ask([{ text: w.text }], w.system, { ...w, max: 2500 }).catch(() => { throw Object.assign(new Error('L’IA est occupée. Réessayez dans un instant.'), { status: 502 }); });
         if (!w.json) return send(200, { reply });
         let out;
         try { out = JSON.parse(reply.replace(/^```(?:json)?|```$/g, '').trim()); } catch { return send(502, { error: 'L’IA n’a pas bien répondu. Réessayez.' }); }
         const text = (v, max) => String(v || '').replace(/[<>]/g, '').trim().slice(0, max);
-        return send(200, { slogan: text(out.slogan, 120), about: text(out.about, 800), name: text(out.name, 100), description: text(out.description, 600), category: text(out.category, 40) });
+        return send(200, { story: text(out.story, 900), color: text(out.color, 10), highlights: (Array.isArray(out.highlights) ? out.highlights : []).slice(0, 4).map(h => ({ title: text(h?.title, 50), text: text(h?.text, 160) })), slogan: text(out.slogan, 120), about: text(out.about, 800), name: text(out.name, 100), description: text(out.description, 600), category: text(out.category, 40) });
       }
       if (req.url === '/cours') return send(...acces.handle(data));
       send(...await api.handle(req.url, data, String(req.headers.authorization || '').replace(/^Bearer /, ''), ip));

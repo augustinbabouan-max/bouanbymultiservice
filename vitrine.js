@@ -18,7 +18,10 @@ function draw() {
   if (s.logo) { $('big-logo').src = picture(s.logo); $('big-logo').alt = 'Logo ' + s.name; }
   $('badge').textContent = s.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   $('title').textContent = 'Bienvenue ' + chez(s.name);
-  $('welcome').textContent = 'Qui sommes-nous ?'; $('hero-chat').hidden = !s.ai;
+  $('welcome').textContent = 'Qui sommes-nous ?'; $('hero-chat').hidden = !s.ai; $('hero-chat').href = $('open-chat').href = '/b/' + slug + '/assistant';
+  $('story').textContent = s.story || ''; $('story-box').hidden = !s.story;
+  $('highlights').replaceChildren(...(s.highlights || []).map(h => el('article', {}, el('h3', { textContent: h.title }), el('p', { textContent: h.text })))); $('highlights').hidden = !s.highlights?.length;
+  opinions();
   const icons = ['✨', '🛍️', '⭐', '🎁', '📦', '🔥'];
   $('tiles').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].slice(0, 5).map((c, i) =>
     el('a', { href: '#products', onclick: () => { category = c; draw(); } }, el('span', { textContent: icons[i] }), c)),
@@ -30,6 +33,28 @@ function draw() {
   $('cats').replaceChildren(...(cats.length ? ['', ...cats].map(c => { const b = button(c || 'Tout', () => { category = c; draw(); }, ''); b.setAttribute('aria-pressed', c === category); return b; }) : []));
   list(); basket(); $('page').hidden = false;
 }
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+function opinions() {
+  const { count = 0, average = 0 } = data.score || {};
+  $('average').textContent = count ? `${stars(Math.round(average))} ${average.toLocaleString('fr-FR')} sur 5 · ${count} avis` : 'Soyez la première personne à donner votre avis.';
+  $('review-list').replaceChildren(...(data.reviews || []).slice(0, 30).map(r => el('article', { className: 'box' }, el('p', { className: 'rating', textContent: stars(r.rating) }),
+    el('p', { textContent: r.body }), el('p', { className: 'note', textContent: [r.name, r.product, new Date(r.created).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ') }),
+    r.reply && el('p', { className: 'answer' }, el('b', { textContent: 'Réponse de la boutique : ' }), r.reply))));
+  const chosen = $('r-product').value;
+  $('r-product').replaceChildren(el('option', { value: '', textContent: 'La boutique en général' }), ...data.products.map(p => el('option', { value: p.name, textContent: p.name })));
+  $('r-product').value = chosen;
+}
+for (let n = 1; n <= 5; n++) $('stars').append(el('label', {}, el('input', { type: 'radio', name: 'rating', value: n, required: true }), '★'.repeat(n)));
+$('review').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('r-msg'), send = $('review').querySelector('.main');
+  send.disabled = true; out.textContent = 'Envoi…';
+  try {
+    await api('/boutique/avis', { slug, name: $('r-name').value, rating: Number($('review').elements.rating.value), product: $('r-product').value, text: $('r-text').value });
+    $('review').reset(); out.textContent = 'Merci ! Votre avis sera visible après validation par la boutique.';
+  } catch (err) { out.textContent = err.message; }
+  send.disabled = false;
+};
 function list() {
   const words = $('search').value.toLowerCase(), sort = $('sort').value;
   const found = data.products.filter(p => (!category || p.category === category) && (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(words));
@@ -45,7 +70,7 @@ function detail(p) {
   $('p-info').replaceChildren(...[p.image && el('img', { src: picture(p.image), alt: p.name, className: 'full' }), p.description && el('p', { textContent: p.description }),
     el('p', { className: 'price' }, p.promo !== null && el('s', { textContent: money(p.price) }), price(p) !== null ? money(price(p)) : 'Prix sur demande'),
     el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Demander sur WhatsApp', href: `https://wa.me/${data.shop.phone}?text=` + encodeURIComponent(`Bonjour, je suis intéressé par « ${p.name} ».`) })].filter(Boolean));
-  $('cart').hidden = $('chat').hidden = true; $('product').hidden = false;
+  $('cart').hidden = true; $('product').hidden = false;
 }
 function basket() {
   const items = data.products.filter(p => cart[p.id] > 0 && p.available);
@@ -64,22 +89,8 @@ $('order').onclick = () => {
   window.open(`https://wa.me/${data.shop.phone}?text=` + encodeURIComponent(text), '_blank', 'noopener');
 };
 $('search').oninput = list; $('sort').onchange = list;
-$('open-cart').onclick = () => { $('chat').hidden = true; $('cart').hidden = false; };
-$('open-chat').onclick = $('hero-chat').onclick = () => {
-  $('cart').hidden = $('product').hidden = true; $('chat').hidden = false;
-  if (!$('talk').children.length) $('talk').append(el('p', { textContent: `Bonjour et bienvenue ${chez(data.shop.name)} ! Je suis l’assistant de la boutique. Que cherchez-vous ?` }));
-};
+$('open-cart').onclick = () => { $('cart').hidden = false; };
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { $(b.dataset.close).hidden = true; }; });
-const talk = [];
-$('ask').onsubmit = async e => {
-  e.preventDefault();
-  const text = $('question').value.trim(); if (!text) return;
-  const show = (t, me) => { const p = el('p', { textContent: t, className: me ? 'me' : '' }); $('talk').append(p); p.scrollIntoView(); return p; };
-  show(text, true); $('question').value = ''; talk.push({ role: 'user', text });
-  const wait = show('…');
-  try { const r = await api('/boutique/ia', { slug, key: shopKey.get(slug), messages: talk }); wait.textContent = r.reply; talk.push({ role: 'model', text: r.reply }); }
-  catch { talk.pop(); wait.textContent = 'Je ne peux pas répondre pour le moment. Réessayez dans une minute ou écrivez à la boutique sur WhatsApp.'; }
-};
 (async () => {
   try { data = JSON.parse(localStorage.getItem(cache)); if (data?.shop) draw(); } catch {}
   if (!data) say('Ouverture de la boutique… La première fois, cela peut prendre une minute.', true);
