@@ -34,12 +34,13 @@ function limited(ip) {
   h.push(now); hits.set(ip, h);
   return h.length > 8 || ++total > 800;
 }
-async function ask(messages, system = SYSTEM) {
+async function ask(messages, system = SYSTEM, extra = {}) {
   const contents = messages.slice(-8).map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 600) }] }));
+  if (extra.image) contents[contents.length - 1].parts.push({ inlineData: extra.image });
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const r = await fetch(`${process.env.GEMINI_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents })
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, ...(extra.json && { generationConfig: { responseMimeType: 'application/json' } }) })
     });
     if (!r.ok) { console.error(model, r.status, (await r.text()).replaceAll(KEY, '***').slice(0, 300)); continue; }
     const j = await r.json();
@@ -64,7 +65,7 @@ http.createServer((req, res) => {
   if (!known) return send(403, {});
   // La dernière adresse est ajoutée par l'hébergeur ; les précédentes peuvent être inventées par le client.
   const ip = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
-  if ((req.url === '/chat' || req.url === '/boutique/ia') && limited(ip)) return send(429, {});
+  if (/^\/(chat|boutique\/(ia|rediger))$/.test(req.url) && limited(ip)) return send(429, {});
   let body = '';
   req.on('data', c => { body += c; if (body.length > (req.url.startsWith('/boutique/') ? 900000 : 60000)) req.destroy(); });
   req.on('end', async () => {
@@ -74,10 +75,19 @@ http.createServer((req, res) => {
         if (!KEY) return send(503, {});
         return send(200, { reply: await ask(data.messages) });
       }
-      if (req.url === '/boutique/ia') {
-        if (!KEY || !require('./db').configured()) return send(503, {});
-        const system = await require('./shop').assistant(data.slug);
-        return send(200, { reply: await ask(data.messages, system) });
+      if (req.url === '/boutique/ia' || req.url === '/boutique/rediger') {
+        const db = require('./db'), shop = require('./shop');
+        if (!KEY || !db.configured()) return send(503, { error: 'L’assistant n’est pas encore disponible.' });
+        await db.init(acces.COURSES);
+        const user = await require('./auth').userOf(String(req.headers.authorization || '').replace(/^Bearer /, ''));
+        if (req.url === '/boutique/ia') return send(200, { reply: await ask(data.messages, await shop.assistant(data, user)) });
+        const w = await shop.writer(data, user);
+        const reply = await ask([{ text: w.text }], w.system, w).catch(() => { throw Object.assign(new Error('L’IA est occupée. Réessayez dans un instant.'), { status: 502 }); });
+        if (!w.json) return send(200, { reply });
+        let out;
+        try { out = JSON.parse(reply.replace(/^```(?:json)?|```$/g, '').trim()); } catch { return send(502, { error: 'L’IA n’a pas bien répondu. Réessayez.' }); }
+        const text = (v, max) => String(v || '').replace(/[<>]/g, '').trim().slice(0, max);
+        return send(200, { slogan: text(out.slogan, 120), about: text(out.about, 800), name: text(out.name, 100), description: text(out.description, 600), category: text(out.category, 40) });
       }
       if (req.url === '/cours') return send(...acces.handle(data));
       send(...await api.handle(req.url, data, String(req.headers.authorization || '').replace(/^Bearer /, ''), ip));

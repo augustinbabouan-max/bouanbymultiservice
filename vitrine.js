@@ -1,5 +1,6 @@
 const slug = slugFromPath(), cache = 'vitrine-' + slug;
 let data, category = '', cart = {};
+const chez = name => /^chez\s/i.test(name) ? 'c' + name.slice(1) : 'chez ' + name;
 const price = p => p.promo ?? p.price;
 function contact(s) {
   const wa = `https://wa.me/${s.phone}?text=` + encodeURIComponent('Bonjour ' + s.name + ', ');
@@ -8,10 +9,20 @@ function contact(s) {
 }
 function draw() {
   const s = data.shop;
-  document.body.dataset.color = s.color; document.title = s.name; $('name').textContent = $('title').textContent = s.name;
+  document.body.dataset.color = s.color; document.title = s.name; $('name').textContent = s.name;
   if (s.logo) { $('logo').src = picture(s.logo); $('logo').hidden = false; $('logo').alt = 'Logo ' + s.name; }
   $('slogan').textContent = s.slogan || s.location; $('about').textContent = s.about; $('about-box').hidden = !s.about;
-  $('contact').replaceChildren(...contact(s));
+  $('contact').replaceChildren(...contact(s)); $('contact').hidden = false;
+  $('hero').style.backgroundImage = s.cover ? `linear-gradient(#000a,#000c),url("${picture(s.cover)}")` : '';
+  $('big-logo').hidden = !s.logo; $('badge').hidden = Boolean(s.logo);
+  if (s.logo) { $('big-logo').src = picture(s.logo); $('big-logo').alt = 'Logo ' + s.name; }
+  $('badge').textContent = s.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  $('title').textContent = 'Bienvenue ' + chez(s.name);
+  $('welcome').textContent = 'Qui sommes-nous ?'; $('hero-chat').hidden = !s.ai;
+  const icons = ['✨', '🛍️', '⭐', '🎁', '📦', '🔥'];
+  $('tiles').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].slice(0, 5).map((c, i) =>
+    el('a', { href: '#products', onclick: () => { category = c; draw(); } }, el('span', { textContent: icons[i] }), c)),
+    el('a', { href: `https://wa.me/${s.phone}`, target: '_blank', rel: 'noopener' }, el('span', { textContent: '💬' }), 'Nous écrire'));
   $('copy').textContent = `© ${new Date().getFullYear()} ${s.name}`;
   $('report').href = 'https://wa.me/22663122295?text=' + encodeURIComponent('Signalement de la boutique ' + slug + ' : ');
   $('open-chat').hidden = !s.ai; $('preview').hidden = !data.preview;
@@ -24,10 +35,17 @@ function list() {
   const found = data.products.filter(p => (!category || p.category === category) && (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(words));
   if (sort !== 'new') found.sort((a, b) => ((price(a) ?? Infinity) - (price(b) ?? Infinity)) * (sort === 'up' ? 1 : -1));
   $('list').replaceChildren(...(found.length ? found.map(p => el('article', { className: 'p' },
-    el('div', { className: 'pic' }, p.image ? el('img', { src: picture(p.image), alt: p.name, loading: 'lazy' }) : '🛍️', p.promo !== null && el('span', { className: 'tag', textContent: 'Promo' })),
+    el('div', { className: 'pic', onclick: () => detail(p) }, p.image ? el('img', { src: picture(p.image), alt: p.name, loading: 'lazy' }) : '🛍️', p.promo !== null && el('span', { className: 'tag', textContent: 'Promo' })),
     el('div', { className: 'body' }, el('h3', { textContent: p.name }), p.description && el('p', { textContent: p.description }),
       el('p', { className: 'price' }, p.promo !== null && el('s', { textContent: money(p.price) }), price(p) !== null ? money(price(p)) : 'Prix sur demande'),
       p.available ? button('Ajouter', () => { cart[p.id] = (cart[p.id] || 0) + 1; basket(); }, '') : el('p', { textContent: 'Indisponible' })))) : [el('p', { textContent: data.products.length ? 'Aucun produit trouvé.' : 'Les produits arrivent bientôt.' })]));
+}
+function detail(p) {
+  $('p-name').textContent = p.name;
+  $('p-info').replaceChildren(...[p.image && el('img', { src: picture(p.image), alt: p.name, className: 'full' }), p.description && el('p', { textContent: p.description }),
+    el('p', { className: 'price' }, p.promo !== null && el('s', { textContent: money(p.price) }), price(p) !== null ? money(price(p)) : 'Prix sur demande'),
+    el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Demander sur WhatsApp', href: `https://wa.me/${data.shop.phone}?text=` + encodeURIComponent(`Bonjour, je suis intéressé par « ${p.name} ».`) })].filter(Boolean));
+  $('cart').hidden = $('chat').hidden = true; $('product').hidden = false;
 }
 function basket() {
   const items = data.products.filter(p => cart[p.id] > 0 && p.available);
@@ -47,7 +65,10 @@ $('order').onclick = () => {
 };
 $('search').oninput = list; $('sort').onchange = list;
 $('open-cart').onclick = () => { $('chat').hidden = true; $('cart').hidden = false; };
-$('open-chat').onclick = () => { $('cart').hidden = true; $('chat').hidden = false; };
+$('open-chat').onclick = $('hero-chat').onclick = () => {
+  $('cart').hidden = $('product').hidden = true; $('chat').hidden = false;
+  if (!$('talk').children.length) $('talk').append(el('p', { textContent: `Bonjour et bienvenue ${chez(data.shop.name)} ! Je suis l’assistant de la boutique. Que cherchez-vous ?` }));
+};
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { $(b.dataset.close).hidden = true; }; });
 const talk = [];
 $('ask').onsubmit = async e => {
@@ -56,8 +77,8 @@ $('ask').onsubmit = async e => {
   const show = (t, me) => { const p = el('p', { textContent: t, className: me ? 'me' : '' }); $('talk').append(p); p.scrollIntoView(); return p; };
   show(text, true); $('question').value = ''; talk.push({ role: 'user', text });
   const wait = show('…');
-  try { const r = await api('/boutique/ia', { slug, messages: talk }); wait.textContent = r.reply; talk.push({ role: 'model', text: r.reply }); }
-  catch { wait.textContent = 'Je ne peux pas répondre pour le moment. Écrivez à la boutique sur WhatsApp.'; }
+  try { const r = await api('/boutique/ia', { slug, key: shopKey.get(slug), messages: talk }); wait.textContent = r.reply; talk.push({ role: 'model', text: r.reply }); }
+  catch { talk.pop(); wait.textContent = 'Je ne peux pas répondre pour le moment. Réessayez dans une minute ou écrivez à la boutique sur WhatsApp.'; }
 };
 (async () => {
   try { data = JSON.parse(localStorage.getItem(cache)); if (data?.shop) draw(); } catch {}

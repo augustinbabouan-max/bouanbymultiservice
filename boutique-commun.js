@@ -39,8 +39,23 @@ function shopForm(box, shop = {}) {
   inputs.color = el('select', {}, ...[['nuit', 'Bleu nuit'], ['vert', 'Vert'], ['bordeaux', 'Bordeaux'], ['violet', 'Violet']].map(([value, textContent]) => el('option', { value, textContent })));
   inputs.color.value = shop.color || 'nuit';
   inputs.logo = el('input', { type: 'file', accept: 'image/*' });
+  inputs.cover = el('input', { type: 'file', accept: 'image/*' });
+  inputs.removeCover = el('input', { type: 'checkbox' });
+  const idea = el('textarea', { maxLength: 500, rows: 2, placeholder: 'Ex. : je vends des téléphones et accessoires aux étudiants' });
+  const fill = button('✨ Remplir avec l’IA', async () => {
+    if (!inputs.name.value.trim()) return say('Écrivez d’abord le nom de votre boutique.');
+    fill.disabled = true; say('L’IA rédige votre présentation…', true);
+    try {
+      const r = await api('/boutique/rediger', { type: 'shop', name: inputs.name.value, location: inputs.location.value, phrase: idea.value || inputs.about.value, ...(shop.slug && { slug: shop.slug, key: shopKey.get(shop.slug) }) });
+      inputs.slogan.value = r.slogan || inputs.slogan.value; inputs.about.value = r.about || inputs.about.value;
+      say('Texte proposé. Relisez-le et corrigez-le avant d’enregistrer.', true);
+    } catch (e) { say(e.message); }
+    fill.disabled = false;
+  }, 'btn dark gold');
+  inputs.name.closest('label').after(el('label', {}, 'Une petite phrase sur votre activité, l’IA fait le reste', idea), fill);
   inputs.ai = el('input', { type: 'checkbox', checked: shop.ai !== false });
   box.append(el('label', {}, 'Couleur de la boutique', inputs.color), el('label', {}, shop.logo ? 'Changer le logo (facultatif)' : 'Logo (facultatif)', inputs.logo),
+    el('label', {}, 'Photo de bannière (facultatif : votre boutique, vos produits)', inputs.cover), ...(shop.cover ? [el('label', { className: 'line' }, inputs.removeCover, 'Retirer la bannière actuelle')] : []),
     el('label', { className: 'line' }, inputs.ai, 'Activer l’assistant IA sur ma boutique'));
-  return async () => ({ ...Object.fromEntries(SHOP_FIELDS.map(([id]) => [id, inputs[id].value])), color: inputs.color.value, ai: inputs.ai.checked, logo: await shrink(inputs.logo.files[0], 500) });
+  return async () => ({ ...Object.fromEntries(SHOP_FIELDS.map(([id]) => [id, inputs[id].value])), color: inputs.color.value, ai: inputs.ai.checked, logo: await shrink(inputs.logo.files[0], 500), cover: await shrink(inputs.cover.files[0], 1200), removeCover: inputs.removeCover.checked });
 }

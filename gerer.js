@@ -1,4 +1,4 @@
-const slug = slugFromPath(), tabs = ['list', 'product', 'shop'];
+const slug = slugFromPath(), tabs = ['list', 'product', 'shop', 'advice'];
 let data, editing = null, readShop;
 const call = (path, extra = {}) => api(path, { slug, key: shopKey.get(slug), ...extra });
 const ask = () => { shopKey.set(slug, ''); $('app').hidden = true; $('login').hidden = false; };
@@ -37,6 +37,26 @@ $('tab-list').onclick = () => sections(tabs, 'list');
 $('tab-product').onclick = () => edit(null);
 $('tab-shop').onclick = () => { const box = $('fields'); box.replaceChildren(); readShop = shopForm(box, data.shop); sections(tabs, 'shop'); };
 $('search').oninput = list;
+$('tab-advice').onclick = () => sections(tabs, 'advice');
+for (const [label, question] of [['Message promo WhatsApp', 'Écris un message de promotion pour mon statut WhatsApp.'], ['Idées pour vendre plus', 'Donne-moi 5 idées simples pour vendre plus cette semaine.'], ['Accueillir un client', 'Écris un message d’accueil pour un client qui me contacte sur WhatsApp.']])
+  $('presets').append(button(label, () => { $('a-text').value = question; $('advise').requestSubmit(); }, 'soft'), ' ');
+onSubmit($('advise'), guard(async () => {
+  const r = await call('/boutique/rediger', { type: 'conseil', phrase: $('a-text').value });
+  $('a-out').textContent = r.reply; $('answer').hidden = false; say('');
+}));
+$('a-copy').onclick = async () => { await navigator.clipboard.writeText($('a-out').textContent); say('Texte copié.', true); };
+$('f-fill').onclick = guard(async () => {
+  const file = $('f-image').files[0];
+  if (!$('f-name').value.trim() && !file) return say('Écrivez le nom du produit ou choisissez sa photo.');
+  $('f-fill').disabled = true; say('L’IA rédige la fiche…', true);
+  try {
+    const r = await call('/boutique/rediger', { type: 'produit', produit: $('f-name').value, phrase: $('f-idea').value || $('f-description').value, image: await shrink(file, 500) });
+    if (!$('f-name').value.trim() && r.name) $('f-name').value = r.name;
+    if (r.description) $('f-description').value = r.description;
+    if (!$('f-category').value.trim() && r.category) $('f-category').value = r.category;
+    say('Fiche proposée. Vérifiez-la, ajoutez le prix, puis publiez.', true);
+  } finally { $('f-fill').disabled = false; }
+});
 onSubmit($('login'), async () => {
   const r = await api('/boutique/connexion', { slug, password: $('password').value });
   shopKey.set(slug, r.key); $('login').reset(); await load(); $('login').hidden = true; $('app').hidden = false; sections(tabs, 'list');
