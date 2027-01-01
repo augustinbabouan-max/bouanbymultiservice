@@ -26,19 +26,20 @@ async function refresh() {
   $('mine').replaceChildren(...(mine.length ? mine.map(card) : [el('p', { textContent: 'Vous ne suivez pas encore de formation. Ouvrez l’onglet « Formations » pour choisir.' })]));
   $('others').replaceChildren(...(others.length ? others.map(card) : [el('p', { textContent: 'Vous êtes inscrit à toutes les formations disponibles.' })]));
   $('certlist').replaceChildren(...(data.certificates.length ? data.certificates.map(c => el('article', { className: 'card' }, el('h3', { textContent: c.title }),
-    el('p', { textContent: `N° ${c.number} · ${date(c.issued)}` }), button('Voir et enregistrer en PDF', () => certificate(c), 'btn dark'))) : [el('p', { textContent: 'Terminez toutes les leçons et réussissez l’évaluation pour obtenir un certificat.' })]));
+    el('p', { textContent: `N° ${c.number} · ${date(c.issued)}` }), button('Voir et enregistrer en PDF', () => certificate(c), 'btn dark'))) : [el('p', { textContent: 'Terminez toutes les leçons et réussissez l’évaluation pour obtenir un certificat.' })]),
+    ...(data.model ? [button('Voir un modèle (administrateur)', () => certificate({ name: 'Prénom NOM', title: 'Titre de la formation', number: 'MODÈLE', issued: new Date() }), 'btn line2')] : []));
   $('history').replaceChildren(...data.history.map(h => el('li', { textContent: `${date(h.at)} · ${h.action}` })));
 }
-function certificate(c) {
-  $('view').replaceChildren(el('div', { className: 'certificate' },
-    el('p', { className: 'brandline', textContent: 'BOUANBY MULTISERVICES' }), el('h2', { textContent: 'Certificat de réussite' }),
-    el('p', { textContent: 'Décerné à' }), el('p', { className: 'who', textContent: c.name }),
-    el('p', { textContent: `pour avoir terminé la formation « ${c.title} ».` }), el('p', { textContent: `Koudougou, le ${date(c.issued)} · N° ${c.number}` }),
-    el('p', { className: 'note', textContent: 'Attestation privée de formation, ce n’est pas un diplôme d’État.' })),
-    el('div', { className: 'actions' }, button('Enregistrer en PDF', () => print(), 'btn dark'), button('← Retour', () => show('certs'), 'btn line2')));
+async function certificate(c) {
+  const sheet = await drawCertificate({ ...c, date: new Date(c.issued).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }, data.signature);
+  $('view').replaceChildren(el('div', { className: 'sheet' }, sheet),
+    el('div', { className: 'actions' }, button('Enregistrer en PDF', () => print(), 'btn dark'),
+      button('Télécharger l’image', () => downloadCertificate(sheet, c.number), 'btn gold'), button('← Retour', () => show('certs'), 'btn line2')));
   show('view');
+  document.body.classList.add('certif');
+  document.head.append(el('style', { id: 'page-cert', textContent: '@page{size:A4 landscape;margin:0}' }));
 }
-function show(v) { sections(tabs, v); $('view').hidden = v !== 'view'; $('menu').hidden = v === 'view'; }
+function show(v) { document.body.classList.remove('certif'); document.getElementById('page-cert')?.remove(); sections(tabs, v); $('view').hidden = v !== 'view'; $('menu').hidden = v === 'view'; }
 
 async function openCourse(id) {
   say('Ouverture…', true);

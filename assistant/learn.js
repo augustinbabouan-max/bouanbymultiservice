@@ -46,9 +46,9 @@ async function learner(url, d, user) {
       FROM courses c LEFT JOIN enrollments e ON e.course_id=c.id AND e.user_id=$1
       WHERE c.published OR e.active ORDER BY c.title`, [user.id]);
     for (const c of courses) { c.lessons += builtIn(c.id); c.active = user.admin ? true : c.active; }
+    const certificates = await q('SELECT number, title, name, issued FROM certificates WHERE user_id=$1 ORDER BY issued DESC', [user.id]);
     return {
-      courses,
-      certificates: await q('SELECT number, title, name, issued FROM certificates WHERE user_id=$1 ORDER BY issued DESC', [user.id]),
+      courses, certificates, model: Boolean(user.admin), signature: certificates.length || user.admin ? pack.signature() : '',
       history: await q('SELECT action, at FROM journal WHERE user_id=$1 AND NOT admin ORDER BY id DESC LIMIT 20', [user.id])
     };
   }

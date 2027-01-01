@@ -13,4 +13,6 @@ const AI = Object.keys(acces.COURSES);
 const has = id => (Object.hasOwn(PACKS, id) || AI.includes(id)) && Boolean(process.env.COURSES_KEY);
 const content = id => cache[id] ||= JSON.parse(acces.decrypt('contenu/' + id + '.enc'));
 const pdf = id => acces.decrypt('contenu/' + id + '.pdf.enc', null);
-module.exports = { PACKS, AI, has, content, pdf };
+// La signature du certificat n'est jamais publiée en clair : elle part seulement aux titulaires d'un certificat.
+const signature = () => { try { return acces.decrypt('contenu/signature.enc'); } catch { return ''; } };
+module.exports = { PACKS, AI, has, content, pdf, signature };
