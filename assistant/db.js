@@ -56,6 +56,7 @@ function init(courses) {
       [id, c.title, c.summary, c.price, JSON.stringify(pack.content(id).quiz)]);
     // Évaluation des formations IA : ajoutée seulement si l'administrateur n'en a pas déjà écrit une.
     for (const id of pack.AI) if (pack.has(id)) await q("UPDATE courses SET quiz=$2 WHERE id=$1 AND quiz='[]'::jsonb", [id, JSON.stringify(pack.content(id).quiz)]);
+    await require('./shop').prepare().catch(e => console.error('boutique', e.message));
     return true;
   })().catch(e => { ready = null; throw e; });
 }

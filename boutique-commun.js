@@ -1,7 +1,8 @@
 // Commun à la vitrine, à la gestion et à la création des boutiques (après auth.js).
 const money = n => Number(n).toLocaleString('fr-FR') + ' F CFA';
-const picture = id => API + '/img/' + encodeURIComponent(id);
-const slugFromPath = () => (location.pathname.match(/\/b\/([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('b') || '';
+// « site:… » désigne une photo déjà publiée avec le site.
+const picture = id => id.startsWith('site:') ? '/' + id.slice(5) : API + '/img/' + encodeURIComponent(id);
+const slugFromPath = () => window.SHOP_SLUG || (location.pathname.match(/\/b\/([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('b') || '';
 const shopKey = {
   get(slug) { try { return localStorage.getItem('boutique-' + slug) || ''; } catch { return this.mem || ''; } },
   set(slug, v) { this.mem = v; try { v ? localStorage.setItem('boutique-' + slug, v) : localStorage.removeItem('boutique-' + slug); } catch {} }

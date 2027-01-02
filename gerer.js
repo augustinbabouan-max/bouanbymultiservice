@@ -9,15 +9,16 @@ async function load() {
   data = await call('/boutique/gerer');
   const s = data.shop;
   document.body.dataset.color = s.color; $('name').textContent = s.name;
+  const address = data.official ? location.origin + '/boutique.html' : link;
   const online = data.state === 'en ligne';
   $('status').replaceChildren(el('p', {}, el('b', { textContent: 'Boutique ' + data.state }), data.until ? ` · jusqu’au ${new Date(data.until).toLocaleDateString('fr-FR')}` : ''),
-    el('p', { textContent: `${data.products.length} produit(s). Votre lien : ${link}` }),
-    button('Copier le lien', async () => { await navigator.clipboard.writeText(link); say('Lien copié.', true); }, 'soft'),
+    el('p', { textContent: `${data.products.length} produit(s). Votre lien : ${address}` }),
+    button('Copier le lien', async () => { await navigator.clipboard.writeText(address); say('Lien copié.', true); }, 'soft'),
     ...(online ? [] : [el('p', { className: 'note', textContent: `Votre lien sera ouvert au public après vérification du paiement${data.tarif.price !== null ? ' de ' + money(data.tarif.price) : ' (tarif confirmé sur WhatsApp)'}. Avant cela : ${data.max} produits au maximum.` }),
       ...(data.tarif.price ? [payOptions(data.tarif.price)] : []),
       el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: data.tarif.price ? 'J’ai payé : envoyer la référence' : 'Demander l’activation', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite activer ma boutique « ${s.name} » : ${link}` + (data.tarif.price ? '\nRéférence du paiement : ' : '')) })]));
   $('cats').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].map(value => el('option', { value })));
-  $('import').hidden = !data.official;
+  if (data.official) { $('view').href = '/boutique.html'; $('back-admin').hidden = false; }
   list(); opinions();
 }
 function list() {
@@ -97,22 +98,6 @@ $('retouch').onclick = guard(async () => {
 });
 $('keep').onclick = () => { forget(); say('Votre photo d’origine sera gardée.', true); };
 
-// Boutique officielle : reprend les articles déjà présents sur la page « Boutique » du site.
-$('import').onclick = guard(async () => {
-  const page = new DOMParser().parseFromString(await (await fetch('/boutique.html')).text(), 'text/html');
-  const known = new Set(data.products.map(p => p.name)), kinds = { ordi: 'Ordinateurs', tel: 'Téléphones', tab: 'Tablettes', acc: 'Accessoires' };
-  const todo = [...page.querySelectorAll('.prod')].map(a => ({ name: a.querySelector('h3').textContent.trim().slice(0, 100), category: kinds[a.dataset.c] || '', price: a.querySelector('.price').textContent.replace(/\D/g, ''), src: a.querySelector('img').getAttribute('src') })).filter(p => !known.has(p.name)).reverse();
-  if (!todo.length) return say('Tous ces produits sont déjà dans votre boutique.', true);
-  if (!confirm(`Ajouter ${todo.length} produit(s) de la page Boutique ? Gardez la page ouverte pendant l’envoi.`)) return;
-  $('import').disabled = true;
-  try {
-    for (const [i, p] of todo.entries()) {
-      say(`Envoi ${i + 1} sur ${todo.length}…`, true);
-      await call('/boutique/produit', { name: p.name, category: p.category, price: p.price, promo: '', description: '', available: true, image: await shrink(await (await fetch('/' + p.src)).blob()) });
-    }
-    say('Produits ajoutés. Vérifiez chaque fiche : prix et disponibilité.', true);
-  } finally { $('import').disabled = false; await load(); }
-});
 onSubmit($('login'), async () => {
   const r = await api('/boutique/connexion', { slug, password: $('password').value });
   shopKey.set(slug, r.key); $('login').reset(); await load(); $('login').hidden = true; $('app').hidden = false; sections(tabs, 'list');
@@ -128,6 +113,6 @@ $('view').href = '/b/' + slug;
 (async () => {
   if (!shopKey.get(slug)) return ask();
   say('Chargement…', true);
-  try { await load(); $('app').hidden = false; sections(tabs, 'list'); }
+  try { await load(); $('app').hidden = false; sections(tabs, 'list'); if (location.hash === '#ajouter') edit(null); }
   catch (e) { if (e.status === 403) ask(); say(e.message); }
 })();

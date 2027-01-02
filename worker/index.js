@@ -11,6 +11,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     // Chaque boutique a son adresse : /b/nom-de-la-boutique (/gerer pour le commerçant, /assistant pour la conversation).
+    if (/^\/b\/bouanby-multiservices\/?$/.test(url.pathname)) return Response.redirect(new URL('/boutique.html', url), 302);
     const shop = url.pathname.match(/^\/b\/[a-z0-9-]+(\/gerer|\/assistant)?\/?$/);
     if (shop) return env.ASSETS.fetch(new Request(new URL(shop[1] === '/gerer' ? '/gerer' : shop[1] ? '/assistant-boutique' : '/vitrine', url), { headers: request.headers }));
     if (url.pathname !== '/_mail') return env.ASSETS.fetch(request);

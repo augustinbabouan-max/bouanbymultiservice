@@ -40,7 +40,7 @@ function infos(d) {
 }
 const FIELDS = ['name', 'slogan', 'about', 'location', 'hours', 'phone', 'phone2', 'email', 'color', 'ai', 'story', 'highlights'];
 const publicShop = s => ({ slug: s.slug, ...Object.fromEntries(FIELDS.map(f => [f, s[f]])), logo: s.logo, cover: s.cover });
-const products = id => q('SELECT id, name, category, description, price, promo, image, available FROM products WHERE shop_id=$1 ORDER BY id DESC', [id]);
+const products = id => q('SELECT id, name, category, description, price, promo, image, available, created FROM products WHERE shop_id=$1 ORDER BY id DESC', [id]);
 async function bySlug(slug) {
   const [s] = await q('SELECT * FROM shops WHERE slug=$1', [clean(slug, 60)]);
   if (!s) throw fail(404, 'Boutique introuvable.');
@@ -72,7 +72,7 @@ const OFFICIAL = { name: 'Bouanby Multiservices', slogan: 'Votre satisfaction, n
   location: 'Quartier Nadialpoun, près de l’Université Norbert Zongo, Koudougou', hours: '', phone: '22663122295', phone2: '22664002590', email: '', color: 'nuit', ai: true,
   highlights: [{ title: 'Conseil honnête', text: 'Nous vous aidons à choisir selon votre besoin et vos moyens.' }, { title: 'Prix confirmé', text: 'La disponibilité et le prix sont confirmés avant l’achat.' }, { title: 'Après la vente', text: 'Réparation et maintenance sur place à Koudougou.' }] };
 const officialId = async () => Number((await q("SELECT value FROM settings WHERE key='official_shop'"))[0]?.value) || 0;
-async function officialShop(user) {
+async function officialShop(user, open = true) {
   let [s] = await q('SELECT * FROM shops WHERE id=$1', [await officialId()]), created = false;
   if (!s) {
     let slug = 'bouanby-multiservices';
@@ -83,8 +83,24 @@ async function officialShop(user) {
     await q("INSERT INTO settings(key,value) VALUES('official_shop',$1) ON CONFLICT (key) DO UPDATE SET value=$1", [String(s.id)]);
     created = true;
   }
+  await seed(s);
+  if (!open) return;
   await journal(user.id, 'Boutique officielle ouverte en gestion', true);
   return { slug: s.slug, key: await openSession(s), created };
+}
+// Une seule fois : les articles de l'ancienne page « Boutique » deviennent modifiables. Rien n'est effacé.
+async function seed(s) {
+  if ((await q("SELECT 1 FROM settings WHERE key='boutique_seed'")).length) return;
+  if (!(await q("INSERT INTO settings(key,value) VALUES('boutique_seed','1') ON CONFLICT DO NOTHING RETURNING key")).length) return;
+  const known = new Set((await products(s.id)).map(p => p.name));
+  for (const p of [...require('./boutique-initiale.json')].reverse()) if (!known.has(p.name))
+    await q("INSERT INTO products(shop_id,name,category,price,image,created) VALUES($1,$2,$3,$4,$5, now() - interval '60 days')", [s.id, p.name, p.category, p.price, p.image]);
+}
+// Au démarrage du serveur, dès qu'un compte administrateur existe.
+async function prepare() {
+  const emails = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const [user] = await q('SELECT * FROM users WHERE email = ANY($1) ORDER BY id LIMIT 1', [emails]);
+  if (user && !(await q("SELECT 1 FROM settings WHERE key='boutique_seed'")).length) await officialShop(user, false);
 }
 
 // Visiteurs et gérants : pas besoin de compte Bouanby.
@@ -279,4 +295,4 @@ async function writer(d, user) {
   const image = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d.image || ''));
   return { system: WRITER + '\nRéponds uniquement avec un objet JSON : ' + want, text: 'DONNÉES : ' + data, json: true, image: image && { mimeType: image[1], data: image[2] } };
 }
-module.exports = { open, owner, admin, assistant, writer, readImage };
+module.exports = { open, owner, admin, assistant, writer, readImage, prepare };

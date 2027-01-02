@@ -9,7 +9,7 @@ function contact(s) {
 }
 function draw() {
   const s = data.shop;
-  document.body.dataset.color = s.color; document.title = s.name; $('name').textContent = s.name;
+  document.body.dataset.color = s.color; if (!window.SHOP_SLUG) document.title = s.name; $('name').textContent = s.name;
   if (s.logo) { $('logo').src = picture(s.logo); $('logo').hidden = false; $('logo').alt = 'Logo ' + s.name; }
   $('slogan').textContent = s.slogan || s.location; $('about').textContent = s.about; $('about-box').hidden = !s.about;
   $('contact').replaceChildren(...contact(s)); $('contact').hidden = false;
@@ -17,10 +17,11 @@ function draw() {
   $('big-logo').hidden = !s.logo; $('badge').hidden = Boolean(s.logo);
   if (s.logo) { $('big-logo').src = picture(s.logo); $('big-logo').alt = 'Logo ' + s.name; }
   $('badge').textContent = s.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  $('title').textContent = 'Bienvenue ' + chez(s.name);
+  $('title').textContent = window.SHOP_SLUG ? 'La boutique Bouanby' : 'Bienvenue ' + chez(s.name);
   $('welcome').textContent = 'Qui sommes-nous ?'; $('hero-chat').hidden = !s.ai; $('hero-chat').href = $('open-chat').href = '/b/' + slug + '/assistant';
   $('story').textContent = s.story || ''; $('story-box').hidden = !s.story;
   $('highlights').replaceChildren(...(s.highlights || []).map(h => el('article', {}, el('h3', { textContent: h.title }), el('p', { textContent: h.text })))); $('highlights').hidden = !s.highlights?.length;
+  if (window.SHOP_SLUG && !s.logo) { $('big-logo').src = '/images/logo.webp'; $('big-logo').alt = 'Logo ' + s.name; $('big-logo').hidden = false; $('badge').hidden = true; }
   opinions();
   const icons = ['✨', '🛍️', '⭐', '🎁', '📦', '🔥'];
   $('tiles').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].slice(0, 5).map((c, i) =>
@@ -31,7 +32,7 @@ function draw() {
   $('open-chat').hidden = !s.ai; $('preview').hidden = !data.preview;
   const cats = [...new Set(data.products.map(p => p.category).filter(Boolean))];
   $('cats').replaceChildren(...(cats.length ? ['', ...cats].map(c => { const b = button(c || 'Tout', () => { category = c; draw(); }, ''); b.setAttribute('aria-pressed', c === category); return b; }) : []));
-  $('manage').hidden = !shopKey.get(slug); $('manage-link').href = '/b/' + slug + '/gerer';
+  $('manage').hidden = Boolean(window.SHOP_SLUG) || !shopKey.get(slug); $('manage-link').href = '/b/' + slug + '/gerer';
   list(); basket(); $('page').hidden = false;
 }
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -66,10 +67,11 @@ function list() {
   const found = data.products.filter(p => (!category || p.category === category) && (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(words));
   if (sort !== 'new') found.sort((a, b) => ((price(a) ?? Infinity) - (price(b) ?? Infinity)) * (sort === 'up' ? 1 : -1));
   $('list').replaceChildren(...(found.length ? found.map(p => el('article', { className: 'p' },
-    el('div', { className: 'pic', onclick: () => detail(p) }, p.image ? el('img', { src: picture(p.image), alt: p.name, loading: 'lazy' }) : '🛍️', p.promo !== null && el('span', { className: 'tag', textContent: 'Promo' })),
+    el('div', { className: 'pic', onclick: () => detail(p) }, p.image ? el('img', { src: picture(p.image), alt: p.name, loading: 'lazy' }) : '🛍️', p.promo !== null && el('span', { className: 'tag', textContent: 'Promo' }), Date.now() - new Date(p.created || 0) < 14 * 864e5 && el('span', { className: 'tag new', textContent: 'Nouveau' })),
     el('div', { className: 'body' }, el('h3', { textContent: p.name }), p.description && el('p', { textContent: p.description }),
       el('p', { className: 'price' }, p.promo !== null && el('s', { textContent: money(p.price) }), price(p) !== null ? money(price(p)) : 'Prix sur demande'),
-      p.available ? button('Ajouter', () => { cart[p.id] = (cart[p.id] || 0) + 1; basket(); }, '') : el('p', { textContent: 'Indisponible' })))) : [el('p', { textContent: data.products.length ? 'Aucun produit trouvé.' : 'Les produits arrivent bientôt.' })]));
+      p.available ? button('🛒 Ajouter', () => { cart[p.id] = (cart[p.id] || 0) + 1; basket(); say(''); }, '') : el('p', { textContent: 'Indisponible' }),
+      el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Commander', href: `https://wa.me/${data.shop.phone}?text=` + encodeURIComponent(`Bonjour, je suis intéressé par « ${p.name} ». Est-il disponible ?`) })))) : [el('p', { textContent: data.products.length ? 'Aucun produit trouvé.' : 'Les produits arrivent bientôt.' })]));
 }
 function detail(p) {
   $('p-name').textContent = p.name;
@@ -102,12 +104,15 @@ $('open-cart').onclick = () => { $('cart').hidden = false; };
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { $(b.dataset.close).hidden = true; }; });
 (async () => {
   try { data = JSON.parse(localStorage.getItem(cache)); if (data?.shop) draw(); } catch {}
+  // Boutique du site : les articles s'affichent tout de suite, même si le serveur se réveille.
+  if (!data?.shop && window.SHOP_SLUG) { try { data = await (await fetch('/boutique-initiale.json')).json(); draw(); } catch {} }
   if (!data) say('Ouverture de la boutique… La première fois, cela peut prendre une minute.', true);
   try {
     data = await api('/boutique/voir', { slug, key: shopKey.get(slug) });
     draw(); say('');
     try { data.preview ? localStorage.removeItem(cache) : localStorage.setItem(cache, JSON.stringify(data)); } catch {}
   } catch (e) {
+    if (window.SHOP_SLUG) return;
     if (e.status === 404) { $('page').hidden = true; try { localStorage.removeItem(cache); } catch {} }
     say(e.message);
   }

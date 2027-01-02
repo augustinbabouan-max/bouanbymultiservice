@@ -121,8 +121,8 @@ onSubmit($('tarif'), async () => { await api('/admin/tarif', { price: $('t-price
 $('tab-shops').addEventListener('click', () => shops().catch(e => say(e.message)));
 
 // Boutique officielle : ouverte sans mot de passe pour les administrateurs.
-$('my-shop').onclick = async () => {
-  $('my-shop').disabled = true; say('Ouverture de votre boutique…', true);
+const openShop = hash => async () => {
+  $('my-shop').disabled = $('my-shop-add').disabled = true; say('Ouverture de votre boutique…', true);
   try {
     const r = await api('/admin/ma-boutique');
     shopKey.set(r.slug, r.key);
@@ -133,6 +133,8 @@ $('my-shop').onclick = async () => {
         await api('/boutique/infos', { ...shop, slug: r.slug, key: r.key, logo: await shrink(await file('images/logo.webp'), 400), cover: await shrink(await file('images/pub/telephones.webp'), 1000) });
       } catch {}
     }
-    location.href = '/b/' + r.slug + '/gerer';
-  } catch (e) { say(e.message); $('my-shop').disabled = false; }
+    location.href = '/b/' + r.slug + '/gerer' + hash;
+  } catch (e) { say(e.message); $('my-shop').disabled = $('my-shop-add').disabled = false; }
 };
+$('my-shop').onclick = openShop('');
+$('my-shop-add').onclick = openShop('#ajouter');
