@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><script src="gate.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer des jeux avec l’IA | Bouanby Multi-services</title><meta name="description" content="Créez votre premier jeu mobile avec l’IA : leçon gratuite et démonstration jouable.">
+<link rel="icon" href="IMG-20260506-WA0036.jpg"><link rel="stylesheet" href="style.css"></head><body class="screen">
+<header><a class="brand" href="formations.html" aria-label="Retour">← <span>Formations</span></a>
+<button id="m" aria-expanded="false" aria-controls="nav">☰ Menu</button><nav id="nav"><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="creer-boutique.html">Créer ma boutique</a><a href="reparation.html">Réparation et maintenance</a><a href="web-mobile.html">Sites web et applications</a><a href="formations.html" class=on aria-current=page>Formations</a><a href="demarches.html">Démarches étudiantes</a><a href="creations.html">Créations et services numériques</a><a href="assistant.html">Assistant IA</a><a href="faq.html">Questions fréquentes</a><a href="compte.html">Mon compte</a></nav></header>
+<main><section class="hero"><span class="big">🎮</span><h1>Créer des jeux avec l'IA</h1><p>De votre idée à un vrai jeu qu'on joue sur téléphone, même sans connexion.</p><div class="chips"><span>Débutants bienvenus</span><span>Module 1 offert</span><span>9 modules au complet</span><span>Quiz et attestation privée</span></div><a class="guide-cta" href="guides/jeux.pdf" target="_blank"><span class="finger" aria-hidden="true">👉</span><span class="guide-btn">Télécharger le guide gratuit<small>Document PDF, à garder et relire</small></span></a><div class="actions"><a class="btn line" href="#jouer">Jouer à la démonstration</a><a class="btn line" href="#premium">Voir la formation complète</a></div></section>
+<section><img class="affiche" src="images/affiches/jeux.webp" alt="Affiche Bouanby Multiservices : Créer des jeux avec l’IA" width="414" height="594" loading="lazy"></section>
+<section class="lesson-wrap"><h2>La preuve par l'exemple : Giraa – Course du Faso</h2><p>Notre jeu de conduite en 3D : ville, voiture, chauffeur, boîte de vitesses, jouable sur téléphone et ordinateur, même hors connexion.</p><img class="gameshot" src="images/cours/jeux-1.webp" alt="Giraa : conduite dans la ville" width="900" height="480" loading="lazy"><img class="gameshot" src="images/cours/jeux-3.webp" alt="Giraa : le chauffeur près de la voiture" width="900" height="480" loading="lazy"><div class="actions"><a class="btn gold" href="https://giraa-course-du-faso.augustinbabouan.workers.dev/" target="_blank" rel="noopener">▶ Jouer à Giraa</a><a class="btn dark" href="https://giraa-course-du-faso.augustinbabouan.workers.dev/telecharger/" target="_blank" rel="noopener">⬇ Télécharger le jeu</a></div></section>
+<section id="jouer" class="lesson-wrap"><h2>Essayez le jeu du module 1</h2><p>Glissez le doigt pour déplacer le panier. Vous saurez fabriquer ce jeu dès la leçon gratuite.</p><iframe class="game" title="Démonstration : Attrape les mangues" sandbox="allow-scripts" loading="lazy" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Attrape les mangues&lt;/title&gt;
+&lt;style&gt;
+  html,body{height:100%}
+  body{margin:0;background:#10203a;display:flex;justify-content:center}
+  canvas{width:100%;max-width:420px;height:100%;touch-action:none}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id=&quot;jeu&quot; width=&quot;360&quot; height=&quot;640&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const c = document.getElementById(&#x27;jeu&#x27;), x = c.getContext(&#x27;2d&#x27;);
+let panier, mangues, score, vies, vitesse, fini;
+
+function commencer() {
+  panier = 180; mangues = []; score = 0; vies = 3; vitesse = 3; fini = false;
+}
+
+// Le doigt (ou la souris) déplace le panier
+function bouger(e) {
+  const r = c.getBoundingClientRect();
+  panier = (e.clientX - r.left) * c.width / r.width;
+}
+c.addEventListener(&#x27;pointermove&#x27;, bouger);
+c.addEventListener(&#x27;pointerdown&#x27;, e =&gt; { if (fini) commencer(); bouger(e); });
+
+// La boucle du jeu : elle se répète environ 60 fois par seconde
+function boucle() {
+  x.fillStyle = &#x27;#87ceeb&#x27;; x.fillRect(0, 0, 360, 640);
+  x.fillStyle = &#x27;#c1773a&#x27;; x.fillRect(0, 590, 360, 50);
+
+  if (!fini) {
+    if (Math.random() &lt; 0.02) mangues.push({ x: 30 + Math.random() * 300, y: -30 });
+    for (const m of mangues) {
+      m.y += vitesse;
+      // Attrapée ?
+      if (m.y &gt; 550 &amp;&amp; m.y &lt; 590 &amp;&amp; Math.abs(m.x - panier) &lt; 45) {
+        m.prise = true; score++; vitesse += 0.15;
+      }
+      // Tombée par terre ?
+      if (m.y &gt; 620) { m.prise = true; vies--; if (vies === 0) fini = true; }
+    }
+    mangues = mangues.filter(m =&gt; !m.prise);
+  }
+
+  x.font = &#x27;36px sans-serif&#x27;; x.textAlign = &#x27;center&#x27;;
+  for (const m of mangues) x.fillText(&#x27;🥭&#x27;, m.x, m.y);
+  x.font = &#x27;60px sans-serif&#x27;; x.fillText(&#x27;🧺&#x27;, panier, 590);
+  x.fillStyle = &#x27;#10203a&#x27;; x.font = &#x27;bold 22px sans-serif&#x27;;
+  x.fillText(&#x27;Score : &#x27; + score + &#x27;     Vies : &#x27; + vies, 180, 35);
+  if (fini) {
+    x.fillText(&#x27;Partie terminée !&#x27;, 180, 300);
+    x.fillText(&#x27;Touchez pour rejouer&#x27;, 180, 335);
+  }
+  requestAnimationFrame(boucle);
+}
+
+commencer();
+boucle();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+<section id="lecon" class="lesson-wrap"><h2>Votre leçon gratuite, à lire ici</h2><p>Lisez, copiez le code et essayez.</p><article class="lesson"><h2>Module 1 : Votre premier jeu en 20 minutes</h2><div class="box ex"><h4>Vos objectifs</h4><ul><li>Comprendre les 3 parties d’un jeu</li><li>Faire fonctionner « Attrape les mangues »</li><li>Demander un premier changement à l’IA</li></ul></div><h3>Un jeu, c’est trois choses</h3><ul><li><b>Des commandes</b> : ce que fait le joueur (ici, glisser le doigt).</li><li><b>Des règles</b> : ce qui rapporte des points ou coûte une vie.</li><li><b>Une boucle</b> : l’écran est redessiné environ 60 fois par seconde.</li></ul><h3>Le jeu complet</h3><ol><li>Ouvrez codepen.io et touchez « Start Coding » (ou créez un fichier <b>mangues.html</b> dans Acode).</li><li>Copiez tout le code ci-dessous et collez-le dans la case HTML.</li><li>Regardez le résultat et jouez.</li></ol><p class="codelabel">Fichier mangues.html</p><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Attrape les mangues&lt;/title&gt;
+&lt;style&gt;
+  body{margin:0;background:#10203a;display:flex;justify-content:center}
+  canvas{width:100%;max-width:420px;height:100vh;touch-action:none}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;canvas id=&quot;jeu&quot; width=&quot;360&quot; height=&quot;640&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+const c = document.getElementById(&#x27;jeu&#x27;), x = c.getContext(&#x27;2d&#x27;);
+let panier, mangues, score, vies, vitesse, fini;
+
+function commencer() {
+  panier = 180; mangues = []; score = 0; vies = 3; vitesse = 3; fini = false;
+}
+
+// Le doigt (ou la souris) déplace le panier
+function bouger(e) {
+  const r = c.getBoundingClientRect();
+  panier = (e.clientX - r.left) * c.width / r.width;
+}
+c.addEventListener(&#x27;pointermove&#x27;, bouger);
+c.addEventListener(&#x27;pointerdown&#x27;, e =&gt; { if (fini) commencer(); bouger(e); });
+
+// La boucle du jeu : elle se répète environ 60 fois par seconde
+function boucle() {
+  x.fillStyle = &#x27;#87ceeb&#x27;; x.fillRect(0, 0, 360, 640);
+  x.fillStyle = &#x27;#c1773a&#x27;; x.fillRect(0, 590, 360, 50);
+
+  if (!fini) {
+    if (Math.random() &lt; 0.02) mangues.push({ x: 30 + Math.random() * 300, y: -30 });
+    for (const m of mangues) {
+      m.y += vitesse;
+      // Attrapée ?
+      if (m.y &gt; 550 &amp;&amp; m.y &lt; 590 &amp;&amp; Math.abs(m.x - panier) &lt; 45) {
+        m.prise = true; score++; vitesse += 0.15;
+      }
+      // Tombée par terre ?
+      if (m.y &gt; 620) { m.prise = true; vies--; if (vies === 0) fini = true; }
+    }
+    mangues = mangues.filter(m =&gt; !m.prise);
+  }
+
+  x.font = &#x27;36px sans-serif&#x27;; x.textAlign = &#x27;center&#x27;;
+  for (const m of mangues) x.fillText(&#x27;🥭&#x27;, m.x, m.y);
+  x.font = &#x27;60px sans-serif&#x27;; x.fillText(&#x27;🧺&#x27;, panier, 590);
+  x.fillStyle = &#x27;#10203a&#x27;; x.font = &#x27;bold 22px sans-serif&#x27;;
+  x.fillText(&#x27;Score : &#x27; + score + &#x27;     Vies : &#x27; + vies, 180, 35);
+  if (fini) {
+    x.fillText(&#x27;Partie terminée !&#x27;, 180, 300);
+    x.fillText(&#x27;Touchez pour rejouer&#x27;, 180, 335);
+  }
+  requestAnimationFrame(boucle);
+}
+
+commencer();
+boucle();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre><p class="see">Ce que vous devez voir à l’écran : un panier en bas, des mangues qui tombent, le score et 3 vies en haut</p><h3>Votre premier changement</h3><p class="codelabel">Prompt à copier</p><pre>Voici mon jeu en HTML et JavaScript. Remplace les mangues par des [ce que vous voulez] et le panier par [autre chose]. Change la couleur du ciel. Ne modifie rien d’autre et redonne-moi le fichier complet.
+
+[collez votre code ici]</pre><h3>Exercice</h3><p>Faites tomber les objets plus souvent. Quelle ligne changer ?</p><details><summary>Voir le corrigé</summary><p>Dans la ligne <code>if (Math.random() &lt; 0.02)</code>, remplacez 0.02 par 0.04 : deux fois plus d’objets en moyenne.</p></details></article><article class="lesson"><h3>Cadeau : trois prompts à tester aujourd’hui</h3><p class="codelabel">Prompt à copier</p><pre>Ajoute à mon jeu un écran d’accueil avec le titre et un grand bouton JOUER. Ne change pas les règles. Donne le fichier complet.
+
+[collez votre code]</pre><p class="codelabel">Prompt à copier</p><pre>Change le décor de mon jeu pour un marché de Koudougou, uniquement avec des formes et des couleurs dessinées par le code.
+
+[collez votre code]</pre><p class="codelabel">Prompt à copier</p><pre>Explique-moi ce code ligne par ligne, comme à un débutant de 15 ans.
+
+[collez votre code]</pre></article><a class="guide-cta" href="guides/jeux.pdf" target="_blank"><span class="finger" aria-hidden="true">👉</span><span class="guide-btn">Télécharger le guide gratuit<small>Document PDF, à garder et relire</small></span></a></section>
+<section><h2>Des outils gratuits en plus</h2><p class="note">Sélection faite le 2 janvier 2027. Les offres changent : lisez les conditions de chaque service avant un usage commercial.</p><div class="tools"><a href="https://codepen.io/" target="_blank" rel="noopener"><b>CodePen</b><span>Essayer son code dans le navigateur</span><em>Ouvrir le site ↗</em></a><a href="https://threejs.org/" target="_blank" rel="noopener"><b>Three.js</b><span>La bibliothèque 3D et ses exemples</span><em>Ouvrir le site ↗</em></a><a href="https://kenney.nl/assets" target="_blank" rel="noopener"><b>Kenney</b><span>Images et sons de jeux en licence CC0</span><em>Ouvrir le site ↗</em></a><a href="https://itch.io/" target="_blank" rel="noopener"><b>itch.io</b><span>Publier et partager ses jeux</span><em>Ouvrir le site ↗</em></a><a href="https://capacitorjs.com/" target="_blank" rel="noopener"><b>Capacitor</b><span>Transformer un jeu web en application</span><em>Ouvrir le site ↗</em></a></div></section>
+<section id="premium" class="lesson-wrap"><h2>La formation complète</h2><div class="price-box"><b>5 000 F CFA</b>Accès illimité après paiement</div><ul class="check"><li>9 modules avec du code complet et testé, à suivre sur votre compte</li><li>Jeu 2D, course en 3D, jeu hors connexion et fabrication d'un APK Android</li><li>Une bibliothèque de prompts, des exercices corrigés et un projet final</li><li>Un quiz final, puis une attestation privée de formation (ce n'est pas un diplôme d'État)</li><li>Le PDF complet à télécharger</li></ul><h3>Le programme</h3><details><summary>Module 1 : Votre premier jeu en 20 minutes</summary><p>Offert : vous le lisez sur cette page.</p></details><details><summary>Module 2 : Bien parler à l’IA</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 3 : Boucle de jeu, doigt et clavier</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 4 : Score, niveaux, bombes et sons</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 5 : Images, sons et droits</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 6 : Passer à la 3D avec Three.js</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 7 : Conduite, caméra et écran tactile</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 8 : Jouer sans connexion et installer le jeu</summary><p>Inclus dans la formation complète.</p></details><details><summary>Module 9 : Mettre en ligne et fabriquer l’APK Android</summary><p>Inclus dans la formation complète.</p></details><details><summary>Bibliothèque de prompts</summary><p>Inclus dans la formation complète.</p></details><details><summary>Projet final, liste de contrôle et revenus</summary><p>Inclus dans la formation complète.</p></details><h3>Comment accéder</h3><ol class="steps"><li>Touchez le bouton ci-dessous.</li><li>Payez avec Orange Money ou Wave, puis envoyez la référence.</li><li>Après vérification du paiement, le cours s'ouvre sur votre compte.</li></ol><div class="actions"><a class="btn gold" href="espace.html?offre=jeux">M'inscrire à la formation complète</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/22663122295?text=Bonjour%20Bouanby%2C%20la%20formation%20cr%C3%A9ation%20de%20jeux%20m%27int%C3%A9resse.">Poser une question sur WhatsApp</a></div><p class="note">Vous achetez un contenu de formation, pas une promesse : aucun revenu ni résultat n'est garanti.</p></section><section class="band"><h2>Parlons de votre besoin</h2><p>Écrivez ou appelez, nous vous disons clairement ce qui est possible, le prix et le délai.</p>
+<div class="actions"><a class="btn wa" href="https://wa.me/22663122295?text=Bonjour%20Bouanby%2C%20je%20souhaite%20avoir%20des%20renseignements." target="_blank" rel="noopener">WhatsApp 63 12 22 95</a><a class="btn line" href="tel:+22664002590">Appeler le 64 00 25 90</a></div></section></main>
+<footer><p><strong>Bouanby Multi-services</strong><br>Quartier Nadialpoun, près de l'Université Norbert Zongo, Koudougou</p>
+<p><a href="faq.html">Questions fréquentes (FAQ)</a> · <a href="index.html">Accueil</a></p>
+<p>+226 64 00 25 90 · +226 63 12 22 95<br>Promoteur : Augustin Babouan</p><p>© <span id="y">2026</span> Bouanby Multi-services</p></footer>
+<script>const b=document.getElementById('m'),n=document.getElementById('nav');b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));document.getElementById('y').textContent=new Date().getFullYear();</script>
+<script src="assistant.js"></script><script src="copier.js"></script></body></html>

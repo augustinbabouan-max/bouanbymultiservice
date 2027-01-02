@@ -1,4 +1,4 @@
-const posters = ['chansons', 'videos', 'graphisme', 'reseaux', 'voix', 'site-web', 'automatisation'];
+const posters = ['chansons', 'videos', 'graphisme', 'reseaux', 'voix', 'site-web', 'automatisation', 'jeux'];
 const photos = ['hacking-ethique', 'developpement-web', 'ia-ollama', 'mobile-money', 'applications'];
 const tabs = ['home', 'catalog', 'certs', 'settings'];
 let me, data, course;

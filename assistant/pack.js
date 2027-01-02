@@ -5,6 +5,7 @@ const PACKS = {
   'developpement-web': {"title": "Développement web", "summary": "Créer un site vitrine de boutique, de la première balise à la mise en ligne.", "price": 10000},
   'ia-ollama': {"title": "IA en local avec Ollama", "summary": "Un assistant qui tourne sur votre propre ordinateur.", "price": 10000},
   'mobile-money': {"title": "Sécurité Mobile Money et arnaques", "summary": "Reconnaître les pièges et protéger son argent.", "price": 2500},
+  'jeux': {"title": "Créer des jeux avec l'IA", "summary": "Du premier jeu au jeu 3D installable sur Android, avec Giraa en exemple.", "price": 5000},
   'applications': {"title": "Développer des applications web, mobile et desktop", "summary": "Un projet fil rouge : la mini-boutique, du site à l’application.", "price": 15000},
 };
 const cache = {};
