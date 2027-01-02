@@ -22,6 +22,17 @@ async function matches(password, stored) {
   return real.length === given.length && crypto.timingSafeEqual(real, given);
 }
 
+// Refuse les mots de passe déjà présents dans des fuites connues (ceux que le téléphone signale « compromis »).
+// Seuls les 5 premiers caractères de l'empreinte SHA-1 sont envoyés ; si le service ne répond pas, on laisse passer.
+const LEAKED = 'Ce mot de passe est trop connu : il a déjà circulé dans des fuites d’autres sites. Choisissez-en un autre, par exemple 3 ou 4 mots et des chiffres.';
+async function notLeaked(password) {
+  const h = crypto.createHash('sha1').update(password).digest('hex').toUpperCase();
+  const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'Add-Padding': 'true' }, signal: AbortSignal.timeout(4000) }).catch(() => null);
+  const list = r?.ok ? await r.text().catch(() => '') : '';
+  if (list.split('\n').some(l => { const [end, n] = l.trim().split(':'); return end === h.slice(5) && Number(n) > 0; })) throw fail(400, LEAKED);
+  return password;
+}
+
 // Limites contre les abus (en mémoire : remises à zéro si le serveur redémarre).
 const hits = new Map();
 function limit(key, max, minutes) {
@@ -74,7 +85,7 @@ const sendCode = (email, code) => mail.send(email, 'Votre code Bouanby : ' + cod
 // Le compte n'est créé qu'après le bon code. Le « ticket » lie le code à l'appareil qui s'inscrit.
 async function register(d, ip) {
   const email = emailOf(d.email), first = nameOf(d.firstName, 'Prénom'), last = nameOf(d.lastName, 'Nom');
-  const password = passwordOf(d.password);
+  const password = await notLeaked(passwordOf(d.password));
   if (d.terms !== true) throw fail(400, 'Acceptez les conditions d’utilisation.');
   limit('reg:' + ip, 10, 60); limit('mail:' + email, 5, 60); limit('mail', 200, 1440);
   if ((await q('SELECT 1 FROM users WHERE email=$1', [email])).length) throw fail(409, 'Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié ».');
@@ -132,7 +143,7 @@ async function forgot(d, ip) {
   return {}; // Même réponse que le compte existe ou non.
 }
 async function reset(d, ip) {
-  const password = passwordOf(d.password);
+  const password = await notLeaked(passwordOf(d.password));
   limit('reset:' + ip, 10, 15);
   const [r] = await q('DELETE FROM resets WHERE token=$1 AND expires > now() RETURNING user_id', [sha(String(d.token || ''))]);
   if (!r) throw fail(400, 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.');
@@ -189,7 +200,7 @@ async function account(url, d, user, token) {
     limit('pw:' + user.id, 8, 15);
     if (!user.password) throw fail(400, 'Utilisez « Mot de passe oublié » pour créer votre premier mot de passe.');
     if (!await matches(String(d.current || '').slice(0, 200), user.password)) throw fail(401, 'Mot de passe actuel incorrect.');
-    await q('UPDATE users SET password=$2 WHERE id=$1', [user.id, await hash(passwordOf(d.password))]);
+    await q('UPDATE users SET password=$2 WHERE id=$1', [user.id, await hash(await notLeaked(passwordOf(d.password)))]);
     await q('DELETE FROM sessions WHERE user_id=$1 AND token<>$2', [user.id, sha(token)]);
     await journal(user.id, 'Mot de passe changé');
     return {};
@@ -201,4 +212,4 @@ async function account(url, d, user, token) {
   }
   return null;
 }
-module.exports = { register, resend, verify, login, forgot, reset, google, account, userOf, profile, journal, fail, limit, hash, matches, passwordOf };
+module.exports = { register, resend, verify, login, forgot, reset, google, account, userOf, profile, journal, fail, limit, hash, matches, passwordOf, notLeaked };

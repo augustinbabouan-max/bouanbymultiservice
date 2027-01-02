@@ -44,6 +44,7 @@ onSubmit($('login'), async () => {
 });
 onSubmit($('signup'), async () => {
   same('s-pass', 's-pass2');
+  if (await leaked($('s-pass').value)) throw new Error(LEAKED);
   const r = await api('/auth/register', { firstName: $('s-first').value, lastName: $('s-last').value, email: $('s-email').value, password: $('s-pass').value, terms: $('s-terms').checked });
   ticket = r.ticket; $('verify-to').textContent = $('s-email').value;
   show('verify'); cooldown();
@@ -55,11 +56,19 @@ onSubmit($('forgot'), async () => {
 });
 onSubmit($('reset'), async () => {
   same('r-pass', 'r-pass2');
+  if (await leaked($('r-pass').value)) throw new Error(LEAKED);
   await api('/auth/reset', { token: resetToken, password: $('r-pass').value });
   session.clear(); $('reset').reset(); show('login'); say('Mot de passe changé. Connectez-vous.', true);
 });
 $('resend').onclick = async () => { try { await api('/auth/resend', { ticket }); cooldown(); say('Nouveau code envoyé.', true); } catch (e) { say(e.message); } };
-$('s-pass').oninput = e => strength(e.target.value);
+let wait;
+$('s-pass').oninput = e => {
+  const p = e.target.value;
+  strength(p); clearTimeout(wait);
+  if (p.length >= 8) wait = setTimeout(async () => {
+    if (await leaked(p) && $('s-pass').value === p) { $('meter').value = 1; $('meter-text').textContent = '⚠️ ' + LEAKED; }
+  }, 600);
+};
 $('tab-login').onclick = $('to-login').onclick = () => show('login');
 $('tab-signup').onclick = $('to-signup').onclick = () => show('signup');
 $('to-forgot').onclick = () => { show('forgot'); $('f-email').value = $('l-email').value; };

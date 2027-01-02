@@ -1,7 +1,7 @@
 // Boutiques en ligne créées par les clients. Chaque boutique a son lien, son catalogue et son mot de passe de gestion.
 const crypto = require('crypto');
 const { q } = require('./db');
-const { fail, journal, limit, hash, matches, passwordOf } = require('./auth');
+const { fail, journal, limit, hash, matches, passwordOf, notLeaked } = require('./auth');
 
 const DRAFT_MAX = 20, MAX = 2000, SHOPS_PER_ACCOUNT = 3, IMAGE_MAX = 300 * 1024;
 const COLORS = ['nuit', 'vert', 'bordeaux', 'violet'];
@@ -160,7 +160,7 @@ async function owner(url, d, user) {
     return { shops: rows.map(s => ({ slug: s.slug, name: s.name, products: s.products, state: state(s), until: s.until })), tarif: await tarif() };
   }
   if (url === '/boutique/creer') {
-    const v = infos(d), password = passwordOf(d.password);
+    const v = infos(d), password = await notLeaked(passwordOf(d.password));
     if (password !== d.password2) throw fail(400, 'Les deux mots de passe sont différents.');
     if (d.accept !== true) throw fail(400, 'Acceptez les règles de vente.');
     const [{ n }] = await q('SELECT count(*)::int AS n FROM shops WHERE owner_id=$1', [user.id]);
@@ -180,7 +180,7 @@ async function owner(url, d, user) {
   if (url === '/boutique/mdp') {
     const s = await bySlug(d.slug);
     if (s.owner_id !== user.id) throw fail(403, 'Cette boutique n’est pas à vous.');
-    const password = passwordOf(d.password);
+    const password = await notLeaked(passwordOf(d.password));
     if (password !== d.password2) throw fail(400, 'Les deux mots de passe sont différents.');
     await q('UPDATE shops SET password=$2 WHERE id=$1', [s.id, await hash(password)]);
     await q('DELETE FROM shop_sessions WHERE shop_id=$1', [s.id]);

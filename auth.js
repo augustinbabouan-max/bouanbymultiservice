@@ -24,6 +24,15 @@ function el(tag, props = {}, ...children) {
   return x;
 }
 const button = (text, onclick, cls = 'toggle') => el('button', { type: 'button', textContent: text, onclick, className: cls });
+// Mot de passe déjà vu dans des fuites ? On le dit avant l'envoi, avec des mots rassurants (le serveur vérifie aussi).
+const LEAKED = 'Ce mot de passe est trop connu : il a déjà circulé dans des fuites d’autres sites. Choisissez-en un autre, par exemple 3 ou 4 mots et des chiffres.';
+async function leaked(password) {
+  try {
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password))), b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'Add-Padding': 'true' }, signal: AbortSignal.timeout(4000) });
+    return r.ok && (await r.text()).split('\n').some(l => { const [end, n] = l.trim().split(':'); return end === h.slice(5) && Number(n) > 0; });
+  } catch { return false; }
+}
 // Un envoi à la fois ; le bouton est bloqué pendant la demande.
 function onSubmit(form, work) {
   form.onsubmit = async e => {
