@@ -20,4 +20,5 @@ onSubmit($('new-shop'), async () => {
   const r = await api('/boutique/creer', { ...await read(), password: $('pw').value, password2: $('pw2').value, accept: $('accept').checked });
   shopKey.set(r.slug, r.key); location.href = '/b/' + r.slug + '/gerer';
 });
-mine().catch(e => { if (e.status === 401) location.href = 'compte.html?next=creer-boutique.html'; else say(e.message); });
+if (!session.get()) $('new-shop').replaceWith(el('div', {}, el('p', { textContent: 'Connectez-vous pour créer votre boutique. La création du compte est gratuite.' }), el('a', { className: 'btn dark', href: 'compte.html?next=creer-boutique.html', textContent: 'Continuer' })));
+else mine().catch(e => { if (e.status === 401) location.href = 'compte.html?next=creer-boutique.html'; else say(e.message); });

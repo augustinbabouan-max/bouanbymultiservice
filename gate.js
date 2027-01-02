@@ -1,13 +1,13 @@
-// Compte obligatoire : sans connexion, on est envoyé vers « Mon compte ».
-// Pour rouvrir le site à tout le monde, mettre OBLIGATOIRE à false.
+// Pages publiques : le compte n'est demandé que pour l'espace, les cours et les boutiques.
+// (Un mur de connexion sur tout le site l'a fait classer « trompeur » : ne pas le remettre sans vérifier.)
 (() => {
-  const OBLIGATOIRE = true, KEY = 'bouanby-session';
+  const OBLIGATOIRE = false, KEY = 'bouanby-session';
+  const offer = new URLSearchParams(location.search).get('offre');
+  if (offer) try { sessionStorage.setItem('bouanby-offre', offer); } catch {}
   if (!OBLIGATOIRE) return;
   let token = null;
   try { token = localStorage.getItem(KEY) || sessionStorage.getItem(KEY); } catch {}
   const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';
-  const offer = new URLSearchParams(location.search).get('offre');
-  if (offer) try { sessionStorage.setItem('bouanby-offre', offer); } catch {}
   const go = () => location.replace('compte.html?next=' + page);
   if (!token) return go();
   // Une session expirée est retirée. Si le serveur ne répond pas, on laisse la page affichée.
