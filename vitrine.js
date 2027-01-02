@@ -31,6 +31,7 @@ function draw() {
   $('open-chat').hidden = !s.ai; $('preview').hidden = !data.preview;
   const cats = [...new Set(data.products.map(p => p.category).filter(Boolean))];
   $('cats').replaceChildren(...(cats.length ? ['', ...cats].map(c => { const b = button(c || 'Tout', () => { category = c; draw(); }, ''); b.setAttribute('aria-pressed', c === category); return b; }) : []));
+  $('manage').hidden = !shopKey.get(slug); $('manage-link').href = '/b/' + slug + '/gerer';
   list(); basket(); $('page').hidden = false;
 }
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -45,13 +46,18 @@ function opinions() {
   $('r-product').value = chosen;
 }
 for (let n = 1; n <= 5; n++) $('stars').append(el('label', {}, el('input', { type: 'radio', name: 'rating', value: n, required: true }), '★'.repeat(n)));
+$('r-kind').onchange = () => {
+  const idea = $('r-kind').value === 'suggestion';
+  $('review').querySelector('fieldset').hidden = idea; $('r-product').parentElement.hidden = idea;
+  $('review').querySelectorAll('[name=rating]').forEach(i => { i.required = !idea; });
+};
 $('review').onsubmit = async e => {
   e.preventDefault();
-  const out = $('r-msg'), send = $('review').querySelector('.main');
+  const out = $('r-msg'), send = $('review').querySelector('.main'), kind = $('r-kind').value;
   send.disabled = true; out.textContent = 'Envoi…';
   try {
-    await api('/boutique/avis', { slug, name: $('r-name').value, rating: Number($('review').elements.rating.value), product: $('r-product').value, text: $('r-text').value });
-    $('review').reset(); out.textContent = 'Merci ! Votre avis sera visible après validation par la boutique.';
+    await api('/boutique/avis', { slug, kind, name: $('r-name').value, rating: Number($('review').elements.rating.value), product: $('r-product').value, text: $('r-text').value });
+    $('review').reset(); $('r-kind').onchange(); out.textContent = kind === 'avis' ? 'Merci ! Votre avis sera visible après validation par la boutique.' : 'Merci ! Votre message a été envoyé à la boutique.';
   } catch (err) { out.textContent = err.message; }
   send.disabled = false;
 };
@@ -70,6 +76,9 @@ function detail(p) {
   $('p-info').replaceChildren(...[p.image && el('img', { src: picture(p.image), alt: p.name, className: 'full' }), p.description && el('p', { textContent: p.description }),
     el('p', { className: 'price' }, p.promo !== null && el('s', { textContent: money(p.price) }), price(p) !== null ? money(price(p)) : 'Prix sur demande'),
     el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Demander sur WhatsApp', href: `https://wa.me/${data.shop.phone}?text=` + encodeURIComponent(`Bonjour, je suis intéressé par « ${p.name} ».`) })].filter(Boolean));
+  const about = (data.reviews || []).filter(r => r.product === p.name).slice(0, 10);
+  $('p-info').append(...about.map(r => el('div', { className: 'answer' }, el('p', { className: 'rating', textContent: stars(r.rating) }), el('p', { textContent: r.body }), el('p', { className: 'note', textContent: r.name }))),
+    button('⭐ Donner mon avis sur ce produit', () => { $('product').hidden = true; $('r-kind').value = 'avis'; $('r-kind').onchange(); $('r-product').value = p.name; $('review').scrollIntoView({ behavior: 'smooth' }); }, 'soft'));
   $('cart').hidden = true; $('product').hidden = false;
 }
 function basket() {

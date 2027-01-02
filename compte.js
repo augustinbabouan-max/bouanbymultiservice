@@ -1,9 +1,14 @@
 let ticket = '', resetToken = '', remember = true, timer;
 const views = ['login', 'signup', 'verify', 'forgot', 'reset'];
+let email = false; // Google d'abord : le formulaire e-mail ne s'ouvre que sur demande.
 function show(v) {
+  const entry = ['login', 'signup'].includes(v);
   sections(views, v);
-  $('tabs').hidden = $('providers').hidden = !['login', 'signup'].includes(v);
+  $('providers').hidden = !entry; $('email-zone').hidden = !entry || !email;
+  if (entry && !email) { $('login').hidden = $('signup').hidden = true; }
 }
+const useEmail = () => { email = true; $('use-email').hidden = true; show('login'); };
+$('use-email').onclick = useEmail;
 // Après connexion, retour à la page demandée (uniquement une page du site).
 const next = (new URLSearchParams(location.search).get('next') || '').match(/^[a-z-]+\.html$/)?.[0];
 const enter = r => { session.set(r.token, remember); location.href = next && next !== 'compte.html' ? next : r.user.admin ? 'admin.html' : 'espace.html'; };
@@ -34,7 +39,7 @@ function google_(clientId) {
     } });
     google.accounts.id.renderButton($('google'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'fr', width: Math.min($('google').clientWidth || 300, 400) });
   };
-  s.onerror = () => { $('google').textContent = 'Google ne se charge pas. Utilisez votre e-mail.'; };
+  s.onerror = () => { $('google').textContent = 'Google ne se charge pas. Utilisez votre e-mail.'; useEmail(); };
   document.head.append(s);
 }
 
@@ -83,7 +88,7 @@ document.querySelectorAll('.back').forEach(b => { b.onclick = () => show('login'
     const cfg = await api('/auth/config');
     if (!cfg.ready) { $('box').hidden = true; $('soon').hidden = false; return; }
     say('');
-    if (cfg.google) google_(cfg.google); else { $('google').hidden = true; document.querySelector('.or').hidden = true; }
+    if (cfg.google) google_(cfg.google); else { document.querySelector('.google-first').hidden = true; useEmail(); }
     if (!resetToken && session.get()) enter({ token: session.get(), user: (await api('/moi')).user });
-  } catch (e) { say(e.status === 401 ? '' : e.message); }
+  } catch (e) { say(e.status === 401 ? '' : e.message); if (e.status !== 401) useEmail(); }
 })();

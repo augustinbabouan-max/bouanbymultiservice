@@ -4,7 +4,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const log = document.getElementById('log');
 if (!log) { // autres pages : raccourci vers la page de discussion
   const a = el('a', 'chat-open'); a.href = 'assistant.html';
-  a.innerHTML = '<img src="IMG-20260506-WA0036.jpg" alt=""> Discuter';
+  a.innerHTML = '<img src="images/logo.webp" alt=""> Discuter';
   document.body.append(a); return;
 }
 const form = document.getElementById('form'), input = document.getElementById('text'), state = document.getElementById('state'), chips = document.getElementById('chips');

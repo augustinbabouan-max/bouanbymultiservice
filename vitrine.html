@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boutique en ligne</title><meta name="description" content="Boutique en ligne : catalogue et commande sur WhatsApp."><link rel="stylesheet" href="/boutique.css"></head><body>
+<title>Boutique en ligne</title><link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="description" content="Boutique en ligne : catalogue et commande sur WhatsApp."><link rel="stylesheet" href="/boutique.css"></head><body>
 <header><img id="logo" alt="" hidden><b id="name">Boutique</b><button type="button" class="gold" id="open-cart">🛒 Panier (<span id="count">0</span>)</button></header>
 <main><p class="msg-line" id="msg" role="status"></p><div id="page" hidden>
-<p class="box" id="preview" hidden>Aperçu privé : cette boutique n’est pas encore visible par le public.</p>
+<p class="box" id="manage" hidden><a class="btn dark" id="manage-link">✏️ Gérer cette boutique</a></p><p class="box" id="preview" hidden>Aperçu privé : cette boutique n’est pas encore visible par le public.</p>
 <section class="hero" id="hero"><div class="badge" id="badge"></div><img id="big-logo" alt="" hidden><h1 id="title"></h1><p id="slogan"></p><div class="actions"><a class="btn gold" href="#products">Voir nos produits</a><a class="btn line" id="hero-chat">💬 Discuter avec Nafa</a></div></section>
 <nav class="tiles" id="tiles"></nav>
 <section class="box center" id="about-box"><h2 id="welcome">Bienvenue</h2><p id="about"></p></section>
@@ -13,9 +13,9 @@
 <label>Trier<select id="sort"><option value="new">Récents</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></label><div class="grid" id="list"></div></section>
 <section class="box"><h2>Comment commander</h2><p>1. Ajoutez vos produits au panier.<br>2. Envoyez la commande sur WhatsApp.<br>3. La boutique confirme le prix, la disponibilité, la livraison et le paiement.</p><p class="note">Ne communiquez jamais votre code secret ni un code OTP.</p></section>
 <section id="reviews"><h2>Avis des clients</h2><p id="average" class="average"></p><div id="review-list"></div>
-<form class="box" id="review"><h3>Donnez votre avis</h3><fieldset class="stars"><legend>Votre note</legend><span id="stars"></span></fieldset>
+<form class="box" id="review"><h3>Votre avis ou votre suggestion</h3><label>Je veux laisser<select id="r-kind"><option value="avis">Un avis (publié après validation)</option><option value="suggestion">Une suggestion ou un produit recherché (privé)</option></select></label><fieldset class="stars"><legend>Votre note</legend><span id="stars"></span></fieldset>
 <label>Votre prénom<input id="r-name" maxlength="40" required></label><label>Produit concerné (facultatif)<select id="r-product"></select></label><label>Votre commentaire<textarea id="r-text" rows="3" maxlength="500" required></textarea></label>
-<button class="main">Envoyer mon avis</button><p class="note">Visible après validation par la boutique. N’écrivez ni numéro, ni adresse, ni code secret.</p><p class="msg-line" id="r-msg" role="status"></p></form></section>
+<button class="main">Envoyer</button><p class="note">N’écrivez ni numéro, ni adresse, ni code secret.</p><p class="msg-line" id="r-msg" role="status"></p></form></section>
 <section class="box" id="faq"><h2>Questions fréquentes</h2><details><summary>Comment commander ?</summary><p>Ajoutez vos produits au panier, écrivez votre nom, puis touchez « Commander sur WhatsApp ».</p></details><details><summary>Comment connaître la disponibilité, la livraison et le paiement ?</summary><p>La boutique les confirme avec vous sur WhatsApp avant tout paiement.</p></details></section></div></main>
 <section class="dark" id="contact" hidden></section>
 <div class="sheet" id="product" hidden><div class="row"><b id="p-name"></b><button type="button" class="soft" data-close="product">Fermer</button></div><div id="p-info"></div></div>

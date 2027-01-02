@@ -5,7 +5,8 @@ const wrap = (text, max) => text.split(' ').reduce((lines, w) => { const last = 
 
 async function drawCertificate(c, signature) {
   const navy = '#10203a', gold = '#b0801c', ink = '#1d3a8f';
-  const logo = await asData('images/logo-certificat.jpg').catch(() => '');
+  const logo = await asData('images/logo-certificat.png').catch(() => '');
+  const mark = await asData('images/logo-cachet.png').catch(() => '');
   const text = (x, y, size, value, more = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" ${more}>${esc(value)}</text>`;
   const title = wrap(c.title, 52).slice(0, 2);
   const nameSize = Math.min(54, Math.floor(1500 / Math.max(c.name.length, 1)));
@@ -17,7 +18,7 @@ async function drawCertificate(c, signature) {
 <rect x="30" y="30" width="1063" height="734" fill="none" stroke="${gold}" stroke-width="3"/>
 <rect x="38" y="38" width="1047" height="718" fill="none" stroke="${gold}" stroke-width="1"/>
 ${corner(48, 48, 1, 1)}${corner(1075, 48, -1, 1)}${corner(48, 746, 1, -1)}${corner(1075, 746, -1, -1)}
-${logo ? `<image href="${logo}" x="479" y="54" width="165" height="123"/>` : text(561, 120, 30, 'BOUANBY MULTISERVICES', 'font-weight="700"')}
+${logo ? `<image href="${logo}" x="485" y="47" width="152" height="152"/>` : text(561, 120, 30, 'BOUANBY MULTISERVICES', 'font-weight="700"')}
 ${text(561, 240, 46, 'CERTIFICAT DE RÉUSSITE', 'font-weight="700" letter-spacing="5"')}
 <path d="M381 264H541M581 264H741" stroke="${gold}" stroke-width="2"/><path d="M561 255l10 9-10 9-10-9z" fill="${gold}"/>
 ${text(561, 312, 20, 'Bouanby Multiservices décerne ce certificat à', 'font-style="italic"')}
@@ -34,7 +35,7 @@ ${text(850, 570, 18, 'Pour Bouanby Multiservices', 'font-weight="700"')}
 <text font-size="13.5" font-weight="700" font-family="Arial, sans-serif"><textPath href="#stamp-top" startOffset="50%" text-anchor="middle" textLength="162" lengthAdjust="spacingAndGlyphs">BOUANBY MULTISERVICES</textPath></text>
 <text font-size="11" font-weight="700" font-family="Arial, sans-serif"><textPath href="#stamp-bottom" startOffset="50%" text-anchor="middle" textLength="180" lengthAdjust="spacingAndGlyphs">KOUDOUGOU · BURKINA FASO</textPath></text>
 ${text(-67, 5, 13, '★')}${text(67, 5, 13, '★')}
-${text(0, 8, 42, 'B', 'font-weight="700"')}${text(0, 28, 9, 'FORMATION', 'font-family="Arial, sans-serif" letter-spacing="1"')}
+${mark ? `<image href="${mark}" x="-46" y="-46" width="92" height="92"/>` : text(0, 14, 42, 'B', 'font-weight="700"')}
 </g>
 ${signature ? `<image href="${signature}" x="735" y="578" width="230" height="112" preserveAspectRatio="xMidYMid meet"/>` : ''}
 <path d="M740 696H960" stroke="${gold}"/>${text(850, 718, 16, 'La Direction', 'font-style="italic"')}

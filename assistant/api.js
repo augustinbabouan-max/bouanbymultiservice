@@ -18,7 +18,7 @@ async function handle(url, data, token, ip) {
   if (!user) return [401, { error: 'Connectez-vous.' }];
   if (url === '/moi') return [200, { user: auth.profile(user) }];
   const out = url.startsWith('/boutique/') ? await shop.owner(url, data, user)
-    : /^\/admin\/(boutiques?|tarif)$/.test(url) ? await shop.admin(url, data, { ...user })
+    : /^\/admin\/(boutiques?|tarif|ma-boutique)$/.test(url) ? await shop.admin(url, data, { ...user })
     : url.startsWith('/admin/') ? await admin(url, data, user)
     : await auth.account(url, data, user, token) || await learner(url, data, user);
   return out ? [200, out] : [404, {}];

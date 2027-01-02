@@ -27,7 +27,7 @@ const dropImage = id => id ? q('DELETE FROM images WHERE id=$1', [id]) : null;
 const readImage = async id => (await q('SELECT mime, data FROM images WHERE id=$1', [String(id).slice(0, 60)]))[0];
 
 const highlights = v => (Array.isArray(v) ? v : []).map(h => ({ title: one(h?.title, 50), text: one(h?.text, 160) })).filter(h => h.title).slice(0, 4);
-const reviews = (id, all) => q(`SELECT id, product, name, rating, body, reply, published, created FROM reviews WHERE shop_id=$1 ${all ? '' : 'AND published'} ORDER BY published, id DESC LIMIT 200`, [id]);
+const reviews = (id, all) => q(`SELECT id, kind, product, name, rating, body, reply, published, created FROM reviews WHERE shop_id=$1 ${all ? '' : "AND published AND kind='avis'"} ORDER BY published, id DESC LIMIT 200`, [id]);
 const score = async id => (await q('SELECT count(*)::int AS count, COALESCE(round(avg(rating),1),0)::float AS average FROM reviews WHERE shop_id=$1 AND published', [id]))[0];
 
 function infos(d) {
@@ -65,6 +65,28 @@ async function openSession(s) {
   return key;
 }
 
+// Boutique officielle de Bouanby Multiservices : ouverte par les administrateurs depuis leur espace, sans paiement ni mot de passe.
+const OFFICIAL = { name: 'Bouanby Multiservices', slogan: 'Votre satisfaction, notre mission !',
+  about: 'Bienvenue dans la boutique de Bouanby Multiservices, à Koudougou. Ordinateurs, téléphones, tablettes et accessoires : choisissez, puis commandez sur WhatsApp. Nous confirmons avec vous la disponibilité, l’état, la garantie et le prix avant l’achat.',
+  story: 'Vente de matériel, réparation et maintenance, sites web, applications et formations : nous vous écoutons et vous expliquons clairement avant de vous engager.',
+  location: 'Quartier Nadialpoun, près de l’Université Norbert Zongo, Koudougou', hours: '', phone: '22663122295', phone2: '22664002590', email: '', color: 'nuit', ai: true,
+  highlights: [{ title: 'Conseil honnête', text: 'Nous vous aidons à choisir selon votre besoin et vos moyens.' }, { title: 'Prix confirmé', text: 'La disponibilité et le prix sont confirmés avant l’achat.' }, { title: 'Après la vente', text: 'Réparation et maintenance sur place à Koudougou.' }] };
+const officialId = async () => Number((await q("SELECT value FROM settings WHERE key='official_shop'"))[0]?.value) || 0;
+async function officialShop(user) {
+  let [s] = await q('SELECT * FROM shops WHERE id=$1', [await officialId()]), created = false;
+  if (!s) {
+    let slug = 'bouanby-multiservices';
+    while ((await q('SELECT 1 FROM shops WHERE slug=$1', [slug])).length) slug = 'bouanby-officiel-' + crypto.randomBytes(2).toString('hex');
+    const v = { ...OFFICIAL, highlights: JSON.stringify(OFFICIAL.highlights) };
+    const cols = ['slug', 'owner_id', 'password', 'status', ...FIELDS];
+    [s] = await q(`INSERT INTO shops(${cols}) VALUES(${cols.map((_, i) => '$' + (i + 1))}) RETURNING *`, [slug, user.id, await hash(random()), 'active', ...FIELDS.map(f => v[f])]);
+    await q("INSERT INTO settings(key,value) VALUES('official_shop',$1) ON CONFLICT (key) DO UPDATE SET value=$1", [String(s.id)]);
+    created = true;
+  }
+  await journal(user.id, 'Boutique officielle ouverte en gestion', true);
+  return { slug: s.slug, key: await openSession(s), created };
+}
+
 // Visiteurs et gérants : pas besoin de compte Bouanby.
 async function open(url, d, ip, user) {
   if (url === '/boutique/voir') {
@@ -82,13 +104,15 @@ async function open(url, d, ip, user) {
     const s = await bySlug(d.slug);
     if (!live(s)) throw fail(404, 'Les avis seront ouverts quand la boutique sera en ligne.');
     limit('avis:' + s.id, 100, 1440);
-    const name = one(d.name, 40), body = clean(d.text, 500), rating = Number(d.rating);
+    // Une suggestion reste privée : seul le commerçant la lit, elle ne compte pas dans la note.
+    const kind = d.kind === 'suggestion' ? 'suggestion' : 'avis';
+    const name = one(d.name, 40), body = clean(d.text, 500), rating = kind === 'avis' ? Number(d.rating) : 5;
     if (name.length < 2) throw fail(400, 'Écrivez votre prénom.');
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw fail(400, 'Choisissez une note de 1 à 5 étoiles.');
     if (body.length < 3) throw fail(400, 'Écrivez votre commentaire.');
     const [{ n }] = await q('SELECT count(*)::int AS n FROM reviews WHERE shop_id=$1 AND NOT published', [s.id]);
     if (n >= 100) throw fail(429, 'Trop d’avis en attente. Réessayez plus tard.');
-    await q('INSERT INTO reviews(shop_id,product,name,rating,body) VALUES($1,$2,$3,$4,$5)', [s.id, one(d.product, 100), name, rating, body]);
+    await q('INSERT INTO reviews(shop_id,product,name,rating,body,kind) VALUES($1,$2,$3,$4,$5,$6)', [s.id, one(d.product, 100), name, rating, body, kind]);
     return {};
   }
   if (url === '/boutique/connexion') {
@@ -99,12 +123,12 @@ async function open(url, d, ip, user) {
   }
   if (url === '/boutique/gerer') {
     const s = await managed(d);
-    return { shop: publicShop(s), products: await products(s.id), state: state(s), until: s.until, max: live(s) ? MAX : DRAFT_MAX, tarif: await tarif(), reviews: await reviews(s.id, true) };
+    return { official: s.id === await officialId(), shop: publicShop(s), products: await products(s.id), state: state(s), until: s.until, max: live(s) ? MAX : DRAFT_MAX, tarif: await tarif(), reviews: await reviews(s.id, true) };
   }
   if (url === '/boutique/moderer') {
     const s = await managed(d), values = [Number(d.id) || 0, s.id];
     if (d.action === 'supprimer') await q('DELETE FROM reviews WHERE id=$1 AND shop_id=$2', values);
-    else if (d.action === 'publier' || d.action === 'masquer') await q('UPDATE reviews SET published=$3 WHERE id=$1 AND shop_id=$2', [...values, d.action === 'publier']);
+    else if (d.action === 'publier' || d.action === 'masquer') await q('UPDATE reviews SET published=$3 WHERE id=$1 AND shop_id=$2 AND kind=\'avis\'', [...values, d.action === 'publier']);
     else if (d.action === 'repondre') await q('UPDATE reviews SET reply=$3 WHERE id=$1 AND shop_id=$2', [...values, clean(d.reply, 400)]);
     else throw fail(400, 'Action inconnue.');
     return {};
@@ -192,6 +216,7 @@ async function owner(url, d, user) {
 
 async function admin(url, d, user) {
   if (!user.admin) throw fail(403, 'Réservé à l’administrateur.');
+  if (url === '/admin/ma-boutique') return officialShop(user);
   if (url === '/admin/boutiques') {
     const rows = await q('SELECT s.*, u.email AS owner, (SELECT count(*) FROM products p WHERE p.shop_id=s.id)::int AS products FROM shops s JOIN users u ON u.id=s.owner_id ORDER BY s.id DESC LIMIT 500');
     return { shops: rows.map(s => ({ slug: s.slug, name: s.name, owner: s.owner, phone: s.phone, products: s.products, state: state(s), status: s.status, until: s.until })), tarif: await tarif() };

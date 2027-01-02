@@ -119,3 +119,20 @@ async function shops() {
 }
 onSubmit($('tarif'), async () => { await api('/admin/tarif', { price: $('t-price').value, months: $('t-months').value }); await shops(); say('Tarif enregistré.', true); });
 $('tab-shops').addEventListener('click', () => shops().catch(e => say(e.message)));
+
+// Boutique officielle : ouverte sans mot de passe pour les administrateurs.
+$('my-shop').onclick = async () => {
+  $('my-shop').disabled = true; say('Ouverture de votre boutique…', true);
+  try {
+    const r = await api('/admin/ma-boutique');
+    shopKey.set(r.slug, r.key);
+    if (r.created) { // première ouverture : logo et photo de couverture
+      try {
+        const { shop } = await api('/boutique/gerer', { slug: r.slug, key: r.key });
+        const file = async url => (await fetch(url)).blob();
+        await api('/boutique/infos', { ...shop, slug: r.slug, key: r.key, logo: await shrink(await file('images/logo.webp'), 400), cover: await shrink(await file('images/pub/telephones.webp'), 1000) });
+      } catch {}
+    }
+    location.href = '/b/' + r.slug + '/gerer';
+  } catch (e) { say(e.message); $('my-shop').disabled = false; }
+};
