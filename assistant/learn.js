@@ -1,7 +1,8 @@
 // Espace apprenant et administration. Tous les droits sont vérifiés ici, côté serveur.
 const crypto = require('crypto');
 const { q } = require('./db');
-const { journal, fail } = require('./auth');
+const { journal, fail, limit } = require('./auth');
+const mail = require('./mail');
 const { hasDoc, read, codeFor, phoneOf } = require('./acces');
 
 const pack = require('./pack');
@@ -48,6 +49,7 @@ async function learner(url, d, user) {
     for (const c of courses) { c.lessons += builtIn(c.id); c.active = user.admin ? true : c.active; }
     const certificates = await q('SELECT number, title, name, issued FROM certificates WHERE user_id=$1 ORDER BY issued DESC', [user.id]);
     return {
+      payments: await q('SELECT course_id, method, phone, reference FROM payments WHERE user_id=$1', [user.id]),
       courses, certificates, model: Boolean(user.admin), signature: certificates.length || user.admin ? pack.signature() : '',
       history: await q('SELECT action, at FROM journal WHERE user_id=$1 AND NOT admin ORDER BY id DESC LIMIT 20', [user.id])
     };
@@ -58,6 +60,24 @@ async function learner(url, d, user) {
     const rows = await q('INSERT INTO enrollments(user_id,course_id,active) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING active', [user.id, c.id, c.price === 0]);
     if (rows.length) await journal(user.id, 'Inscription : ' + c.title);
     return { active: c.price === 0 };
+  }
+  // Le client déclare son paiement : rien ne s'ouvre ici, l'administrateur vérifie l'argent reçu puis ouvre l'accès.
+  if (url === '/paiement') {
+    const c = await courseOf(d.course);
+    const [e] = await q('SELECT active FROM enrollments WHERE user_id=$1 AND course_id=$2', [user.id, c.id]);
+    if (!e || e.active || !c.price) throw fail(400, e?.active ? 'Cette formation est déjà ouverte.' : 'Inscrivez-vous d’abord à la formation.');
+    const phone = phoneOf(d.phone), reference = clean(d.reference, 60).toUpperCase().replace(/\s+/g, '');
+    if (!['orange', 'wave'].includes(d.method)) throw fail(400, 'Choisissez Orange Money ou Wave.');
+    if (!phone) throw fail(400, 'Écrivez le numéro à 8 chiffres qui a payé.');
+    if (!/^[A-Z0-9._-]{6,40}$/.test(reference)) throw fail(400, 'Copiez l’identifiant de la transaction reçu par SMS ou affiché dans Wave (au moins 6 caractères).');
+    limit('pay:' + user.id, 10, 60);
+    if ((await q('SELECT 1 FROM payments WHERE reference=$1 AND NOT (user_id=$2 AND course_id=$3)', [reference, user.id, c.id])).length) throw fail(409, 'Cette référence de transaction a déjà été envoyée.');
+    await q(`INSERT INTO payments(user_id,course_id,amount,method,phone,reference) VALUES($1,$2,$3,$4,$5,$6)
+      ON CONFLICT (user_id,course_id) DO UPDATE SET amount=$3, method=$4, phone=$5, reference=$6, created=now()`, [user.id, c.id, c.price, d.method, phone, reference]);
+    await journal(user.id, 'Paiement déclaré : ' + c.title);
+    for (const to of (process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim()).filter(Boolean))
+      Promise.resolve(mail.send(to, 'Paiement à vérifier : ' + c.title, `<p>Client : ${user.email}<br>Montant attendu : ${c.price} F CFA<br>Moyen : ${d.method}<br>Numéro : ${phone}<br>Référence : ${reference}</p><p>Vérifiez que l’argent est bien reçu avant d’ouvrir l’accès dans l’administration.</p>`)).catch(x => console.error('mail', x.message));
+    return {};
   }
   if (url === '/formation') {
     const c = await allowed(user, d.course);
@@ -124,6 +144,7 @@ async function admin(url, d, user) {
         COALESCE((SELECT jsonb_object_agg(course_id, active) FROM enrollments e WHERE e.user_id=u.id), '{}') AS courses
         FROM users u ORDER BY EXISTS(SELECT 1 FROM enrollments e WHERE e.user_id=u.id AND NOT e.active) DESC, u.id DESC LIMIT 1000`),
       courses: await q('SELECT * FROM courses ORDER BY title'),
+      payments: await q('SELECT user_id, course_id, amount, method, phone, reference, created FROM payments ORDER BY created DESC LIMIT 2000'),
       lessons: await q('SELECT * FROM lessons ORDER BY course_id, position, id'),
       certificates: await q('SELECT number, name, title, issued FROM certificates ORDER BY issued DESC LIMIT 100'),
       journal: await q('SELECT j.action, j.at, u.email FROM journal j LEFT JOIN users u ON u.id=j.user_id WHERE j.admin ORDER BY j.id DESC LIMIT 50')

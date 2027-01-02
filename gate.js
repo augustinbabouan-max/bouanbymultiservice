@@ -6,6 +6,8 @@
   let token = null;
   try { token = localStorage.getItem(KEY) || sessionStorage.getItem(KEY); } catch {}
   const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html';
+  const offer = new URLSearchParams(location.search).get('offre');
+  if (offer) try { sessionStorage.setItem('bouanby-offre', offer); } catch {}
   const go = () => location.replace('compte.html?next=' + page);
   if (!token) return go();
   // Une session expirée est retirée. Si le serveur ne répond pas, on laisse la page affichée.

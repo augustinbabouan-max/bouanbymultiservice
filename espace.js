@@ -2,6 +2,7 @@ const posters = ['chansons', 'videos', 'graphisme', 'reseaux', 'voix', 'site-web
 const photos = ['hacking-ethique', 'developpement-web', 'ia-ollama', 'mobile-money', 'applications'];
 const tabs = ['home', 'catalog', 'certs', 'settings'];
 let me, data, course;
+const money = n => n.toLocaleString('fr-FR') + ' F CFA';
 const date = d => new Date(d).toLocaleDateString('fr-FR');
 const leave = () => { session.clear(); location.href = 'compte.html'; };
 const run = work => async () => { try { await work(); } catch (e) { if (e.status === 401) leave(); else say(e.message); } };
@@ -10,11 +11,43 @@ const percent = c => c.lessons ? Math.min(100, Math.round(100 * c.done / c.lesso
 function card(c) {
   const kids = [photos.includes(c.id) && el('img', { className: 'thumb', src: `images/${c.id}.webp`, alt: '', loading: 'lazy' }), posters.includes(c.id) && el('img', { className: 'thumb poster', src: `images/affiches/${c.id}.webp`, alt: '', loading: 'lazy' }), el('h3', { textContent: c.title }), c.summary && el('p', { textContent: c.summary })];
   if (c.active) kids.push(el('progress', { max: 100, value: percent(c) }), el('p', { className: 'note', textContent: `${percent(c)} % terminé` }), button(c.done ? 'Continuer' : 'Commencer', run(() => openCourse(c.id)), 'btn dark'));
-  else if (c.active === false) kids.push(el('p', { className: 'badge2', textContent: 'Demande envoyée, en attente de validation' }),
-    el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Confirmer sur WhatsApp', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite suivre « ${c.title} ». Mon compte : ${me.email}`) }));
-  else kids.push(el('p', { className: 'badge2', textContent: c.price ? c.price.toLocaleString('fr-FR') + ' F CFA' : 'Gratuit' }),
-    button('Je veux suivre', run(async () => { await api('/inscrire', { course: c.id }); await refresh(); sections(tabs, 'home'); $('view').hidden = true; say('Inscription enregistrée.', true); }), 'btn gold'));
+  else if (c.active === false && data.payments.some(p => p.course_id === c.id)) kids.push(el('p', { className: 'badge2', textContent: '⏳ Paiement envoyé, en cours de vérification' }),
+    button('Corriger mes informations', () => payment(c), 'btn line2'));
+  else if (c.active === false) kids.push(el('p', { className: 'badge2', textContent: `🔒 En attente de paiement : ${money(c.price)}` }), button('Payer maintenant', () => payment(c), 'btn gold'));
+  else kids.push(el('p', { className: 'badge2', textContent: c.price ? '🔒 ' + money(c.price) : 'Gratuit' }),
+    button(c.price ? 'Payer et débloquer' : 'Je veux suivre', run(() => enroll(c)), 'btn gold'));
   return el('article', { className: 'card' }, ...kids.filter(Boolean));
+}
+async function enroll(c) {
+  await api('/inscrire', { course: c.id });
+  await refresh();
+  if (c.price) return payment(c);
+  show('home'); say('Inscription enregistrée.', true);
+}
+function payment(c, preview) {
+  say('');
+  const sent = data.payments.find(p => p.course_id === c.id);
+  const method = el('select', {}, el('option', { value: 'orange', textContent: 'Orange Money' }), el('option', { value: 'wave', textContent: 'Wave' }));
+  const phone = el('input', { inputMode: 'tel', required: true, maxLength: 20, value: sent?.phone || '' });
+  const reference = el('input', { required: true, minLength: 6, maxLength: 60, autocapitalize: 'characters', value: sent?.reference || '' });
+  method.value = sent?.method || 'orange';
+  const proof = el('form', {}, el('label', { textContent: 'Moyen utilisé' }, method), el('label', { textContent: 'Numéro qui a payé' }, phone),
+    el('label', { textContent: 'Identifiant de la transaction (dans le SMS reçu ou dans Wave)' }, reference), el('button', { className: 'main', textContent: 'J’ai payé : envoyer pour vérification' }));
+  onSubmit(proof, async () => {
+    if (preview) return say('Aperçu administrateur : rien n’est envoyé.');
+    await api('/paiement', { course: c.id, method: method.value, phone: phone.value, reference: reference.value });
+    await refresh();
+    const wa = 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, j’ai payé ${money(c.price)} pour « ${c.title} ». Mon compte : ${me.email}. Référence : ${reference.value}`);
+    $('view').replaceChildren(el('h2', { textContent: '✅ Bien reçu, merci !' }), el('p', { textContent: `Nous vérifions que votre paiement de ${money(c.price)} est bien arrivé. La formation « ${c.title} » s’ouvrira ensuite sur votre compte.` }),
+      el('div', { className: 'actions' }, el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Prévenir sur WhatsApp', href: wa }), button('Retour à mon espace', () => show('home'), 'btn line2')));
+    scrollTo(0, 0);
+  });
+  $('view').replaceChildren(button('← Retour', () => show('catalog'), 'linkish'), el('h2', { textContent: c.title }), el('p', { className: 'amount', textContent: money(c.price) }),
+    el('h3', { className: 'step', textContent: '1. Payez avec Orange Money ou Wave' }), payOptions(c.price),
+    el('h3', { className: 'step', textContent: '2. Envoyez la référence du paiement' }), el('div', { className: 'auth' }, proof),
+    el('p', { className: 'note', textContent: 'L’accès s’ouvre après vérification de l’argent reçu. Une capture d’écran seule ne suffit pas.' }));
+  show('view');
+  scrollTo(0, 0);
 }
 async function refresh() {
   data = await api('/tableau');
@@ -28,6 +61,11 @@ async function refresh() {
   $('certlist').replaceChildren(...(data.certificates.length ? data.certificates.map(c => el('article', { className: 'card' }, el('h3', { textContent: c.title }),
     el('p', { textContent: `N° ${c.number} · ${date(c.issued)}` }), button('Voir et enregistrer en PDF', () => certificate(c), 'btn dark'))) : [el('p', { textContent: 'Terminez toutes les leçons et réussissez l’évaluation pour obtenir un certificat.' })]),
     ...(data.model ? [button('Voir un modèle (administrateur)', () => certificate({ name: 'Prénom NOM', title: 'Titre de la formation', number: 'MODÈLE', issued: new Date() }), 'btn line2')] : []));
+  if (data.model) {
+    const paid = data.courses.find(c => c.price);
+    $('mine').prepend(el('p', { className: 'note', textContent: 'Compte administrateur : toutes les formations sont ouvertes pour vous. Vos clients, eux, doivent payer.' }),
+      ...(paid ? [button('Voir la page de paiement de vos clients', () => payment(paid, true), 'btn line2')] : []));
+  }
   $('history').replaceChildren(...data.history.map(h => el('li', { textContent: `${date(h.at)} · ${h.action}` })));
 }
 async function certificate(c) {
@@ -115,4 +153,14 @@ run(async () => {
   $('hello').textContent = me.firstName; $('mail').textContent = me.email; $('p-first').value = me.firstName; $('p-last').value = me.lastName;
   $('admin-link').hidden = !me.admin; $('password').hidden = !me.hasPassword;
   await refresh(); $('app').hidden = false; show('home');
+  // Un clic sur une offre payante (page publique) mène directement à son paiement.
+  let wanted = new URLSearchParams(location.search).get('offre');
+  try { wanted ||= sessionStorage.getItem('bouanby-offre'); sessionStorage.removeItem('bouanby-offre'); } catch {}
+  const offer = wanted && data.courses.find(c => c.id === wanted);
+  if (offer) {
+    history.replaceState(null, '', location.pathname);
+    if (offer.active) openCourse(offer.id).catch(e => say(e.message));
+    else if (offer.active === false) payment(offer);
+    else await enroll(offer);
+  }
 })();

@@ -14,7 +14,8 @@ async function load() {
     el('p', { textContent: `${data.products.length} produit(s). Votre lien : ${link}` }),
     button('Copier le lien', async () => { await navigator.clipboard.writeText(link); say('Lien copié.', true); }, 'soft'),
     ...(online ? [] : [el('p', { className: 'note', textContent: `Votre lien sera ouvert au public après vérification du paiement${data.tarif.price !== null ? ' de ' + money(data.tarif.price) : ' (tarif confirmé sur WhatsApp)'}. Avant cela : ${data.max} produits au maximum.` }),
-      el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: 'Demander l’activation', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite activer ma boutique « ${s.name} » : ${link}`) })]));
+      ...(data.tarif.price ? [payOptions(data.tarif.price)] : []),
+      el('a', { className: 'btn wa', target: '_blank', rel: 'noopener', textContent: data.tarif.price ? 'J’ai payé : envoyer la référence' : 'Demander l’activation', href: 'https://wa.me/22663122295?text=' + encodeURIComponent(`Bonjour, je souhaite activer ma boutique « ${s.name} » : ${link}` + (data.tarif.price ? '\nRéférence du paiement : ' : '')) })]));
   $('cats').replaceChildren(...[...new Set(data.products.map(p => p.category).filter(Boolean))].map(value => el('option', { value })));
   list(); opinions();
 }

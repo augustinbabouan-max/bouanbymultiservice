@@ -27,6 +27,8 @@ function users() {
   const list = data.users.filter(u => (u.email + ' ' + u.name).toLowerCase().includes(q)).slice(0, 60);
   $('userlist').replaceChildren(...(list.length ? list.map(u => {
     const wants = Object.values(u.courses).filter(v => !v).length;
+    const paid = data.payments.filter(p => p.user_id === u.id).map(p => el('p', { className: u.courses[p.course_id] === true ? 'note' : 'badge2',
+      textContent: `💳 ${data.courses.find(c => c.id === p.course_id)?.title || p.course_id} : ${p.amount} F CFA par ${p.method === 'wave' ? 'Wave' : 'Orange Money'}, numéro ${p.phone}, réf. ${p.reference}, le ${date(p.created)}` }));
     const rows = data.courses.map(c => {
       const state = u.courses[c.id];
       const label = state === true ? '✓ Ouvert : ' : state === false ? '⏳ Demandé, ouvrir : ' : 'Ouvrir : ';
@@ -36,7 +38,7 @@ function users() {
       }, 'toggle' + (state === true ? ' on' : ''));
     });
     return fold('u' + u.id, `${u.name || u.email}${wants ? ` · ⏳ ${wants} demande(s)` : ''}${u.blocked ? ' · suspendu' : ''}`,
-      el('p', { textContent: `${u.email} · inscrit le ${date(u.created)}` }), ...rows,
+      el('p', { textContent: `${u.email} · inscrit le ${date(u.created)}` }), ...paid, ...rows,
       button(u.blocked ? 'Réactiver ce compte' : 'Suspendre ce compte', () => { if (confirm(u.email + ' ?')) act('/admin/bloquer', () => ({ id: u.id, blocked: !u.blocked }), 'Compte mis à jour.')(); }, 'linkish'));
   }) : [el('p', { textContent: 'Aucun compte trouvé.' })]));
 }
